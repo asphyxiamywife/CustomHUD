@@ -19,6 +19,7 @@ import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -143,20 +144,40 @@ public class SettingsElement {
                     () -> ((NarratorStatus) option.get()).getId(),
                     () -> ((NarratorStatus) option.get()).getId() != 0
             ));
-        if (option.get() instanceof Enum<?> current) {
-            int off = switch (current) {
-                case ParticleStatus _ -> ParticleStatus.MINIMAL.ordinal();
-                case ChatVisiblity _ -> ChatVisiblity.HIDDEN.ordinal();
-                case HumanoidArm _ -> HumanoidArm.RIGHT.ordinal();
-                default -> 0;
-            };
+        if (option.get() instanceof Enum<?> enumValue) {
+            final int falseValue = getFalseValue(enumValue);
             return new SpecialSupplierElement(SpecialSupplierElement.of(
-                    () -> ((Enum<?>) option.get()).name().toLowerCase(),
+                    () -> getEnumText((Enum<?>) option.get()),
                     () -> ((Enum<?>) option.get()).ordinal(),
-                    () -> ((Enum<?>) option.get()).ordinal() != off
+                    () -> ((Enum<?>) option.get()).ordinal() != falseValue
             ));
         }
         return null;
+    }
+
+    private static String getEnumText(Enum<?> option) {
+        if (option instanceof ParticleStatus value)
+            return value.caption().getString();
+        if (option instanceof ChatVisiblity value)
+            return value.caption().getString();
+        if (option instanceof HumanoidArm value)
+            return value.caption().getString();
+        if (option instanceof CloudStatus value)
+            return value.caption().getString();
+        if (option instanceof AttackIndicatorStatus value)
+            return value.caption().getString();
+        if (option instanceof GraphicsPreset value)
+            return net.minecraft.network.chat.Component.translatable(value.getKey()).getString();
+        return option.name().toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
+
+    private static int getFalseValue(Enum<?> option) {
+        if (option instanceof ParticleStatus || option instanceof ChatVisiblity)
+            return 2;
+        if (option instanceof HumanoidArm)
+            return 1;
+        return 0;
+
     }
 
 }
