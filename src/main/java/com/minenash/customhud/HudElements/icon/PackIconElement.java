@@ -8,6 +8,7 @@ import com.minenash.customhud.render.RenderPiece;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -70,7 +71,7 @@ public class PackIconElement extends IconElement {
 
                 try (InputStream inputStream = inputSupplier.get()) {
                     try (NativeImage nativeImage = NativeImage.read(inputStream)) {
-                        textureManager.register(identifier, TextureResources.from2dImage(identifier::toString, nativeImage));
+                        textureManager.registerProvider(identifier, new ExternalTextureProvider(TextureResources.from2dImage(identifier::toString, nativeImage)));
                     }
                     return identifier;
                 }

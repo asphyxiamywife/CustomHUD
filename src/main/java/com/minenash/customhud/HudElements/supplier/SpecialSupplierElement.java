@@ -4,7 +4,6 @@ import com.minenash.customhud.complex.ComplexData;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.SettingsElement;
 import com.minenash.customhud.mixin.accessors.GameOptionsAccessor;
-import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
@@ -137,7 +136,25 @@ public class SpecialSupplierElement implements HudElement {
                                                     () -> {var r = renderer(); return r != null ? r.getClass().getSimpleName().length() : 7;},
                                                     () -> renderer() != null);
 
-    public static Renderer renderer() { try {return Renderer.get();} catch (Exception e) { return null;}}
+    private static final java.lang.reflect.Method FABRIC_RENDERER_GETTER = findFabricRendererGetter();
+
+    private static java.lang.reflect.Method findFabricRendererGetter() {
+        try {
+            return Class.forName("net.fabricmc.fabric.api.client.renderer.v1.Renderer").getMethod("get");
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return null;
+        }
+    }
+
+    public static Object renderer() {
+        if (FABRIC_RENDERER_GETTER == null)
+            return null;
+        try {
+            return FABRIC_RENDERER_GETTER.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
 
     public static final Entry CAMERA_PERSPECTIVE = of (
             () -> switch (client.options.getCameraType()) {
