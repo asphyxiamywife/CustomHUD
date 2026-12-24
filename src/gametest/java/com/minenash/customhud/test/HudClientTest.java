@@ -23,6 +23,7 @@ public final class HudClientTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         context.runOnClient(client -> MixinEnvironment.getCurrentEnvironment().audit());
         Map<String, Profile> profiles = context.computeOnClient(client -> ProfileFixtures.load());
+        context.runOnClient(client -> ProfileFixtures.stopWatchingProfiles());
         context.getInput().resizeWindow(1280, 720);
         try (var world = context.worldBuilder().create()) {
             world.getClientLevel().waitForChunksRender();
@@ -74,6 +75,7 @@ public final class HudClientTest implements FabricClientGameTest {
             KeybindChecks.run(context, profiles);
             ToggleChecks.run(context);
             ProfileStorageChecks.run(context);
+            FontChecks.run(context);
 
             Profile scaled = profiles.get("HUD Test 05 - HUD Scale");
             check(scaled != null, "Missing scaling fixture");
@@ -96,24 +98,33 @@ public final class HudClientTest implements FabricClientGameTest {
             context.waitTicks(3);
             context.takeScreenshot("customhud_disabled");
 
-            Profile rendering = profiles.get("HUD Test 06 - Rendering");
+            String text = ProfileFixtures.fixtureText("HUD Test 06 - Rendering");
+            Profile rendering = context.computeOnClient(client -> ProfileFixtures.install("Reloaded profile", text));
             context.runOnClient(client -> {
                 ProfileManager.enabled = true;
                 ProfileManager.setActive(rendering);
+                ProfileFixtures.writeInstalled(rendering.name, text + "\nEdited before reloading");
             });
             DebugShortcutChecks.reloadResources(context);
             context.waitTicks(3);
             context.takeScreenshot("rendering_after_reload");
-            context.runOnClient(client -> check(ProfileManager.getActive() != null, "Profile lost after reload"));
+            context.runOnClient(client -> {
+                check(ProfileManager.getActive() != rendering && ProfileManager.getActive().name.equals(rendering.name),
+                        "Reloading resources did not replace the active profile");
+                check(HudText.extract(client).stream().anyMatch(line -> line.string().equals("Edited before reloading")),
+                        "Reloading resources did not reread the active profile");
+            });
+            WorldChangeChecks.beforeLeaving(context, world);
         } finally {
             context.runOnClient(client -> ProfileManager.enabled = false);
         }
+        WorldChangeChecks.inAnotherWorld(context);
         context.runOnClient(client -> {
             check(profiles.get("HUD Test 02 - Debug").crosshair == Crosshairs.DEBUG, "Debug mode parsed incorrectly");
             check(profiles.get("HUD Test 03 - None").crosshair == Crosshairs.NONE, "None mode parsed incorrectly");
             ProfileFixtures.report(
                     "PASS: mixin audit; thirteen fixtures and bundled profiles; twelve scale combinations; "
-                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; keyboard/mouse profile keybinds; toggle keys; profile storage; world/chat/pause screenshots; resource reload");
+                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; keyboard/mouse profile keybinds; toggle keys; profile storage; custom fonts; world change; world/chat/pause screenshots; resource reload");
         });
     }
 }
