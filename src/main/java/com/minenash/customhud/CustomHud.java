@@ -26,6 +26,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -122,6 +123,7 @@ public class CustomHud implements ModInitializer {
 
 
 	private static ComplexData.Enabled previousEnabled = ComplexData.Enabled.DISABLED;
+	private static ClientLevel previousLevel;
 	private static int saveDelay = -1;
 	private static void onTick(Minecraft client) {
 		if (saveDelay > 0)
@@ -129,6 +131,11 @@ public class CustomHud implements ModInitializer {
 		else if (saveDelay == 0) {
 			ConfigManager.save();
 			saveDelay = -1;
+		}
+
+		if (client.level != previousLevel) {
+			ComplexData.reset();
+			previousLevel = client.level;
 		}
 
 		updateProfiles();
