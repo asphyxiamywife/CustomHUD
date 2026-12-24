@@ -90,7 +90,7 @@ public class TogglesScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent input) {
         if (selectedKeybind != null) {
-            selectedKeybind.setKey(input.key() == 256 ? InputConstants.UNKNOWN : InputConstants.getKey(input));
+            selectedKeybind.setKey(input.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(input));
             selectedKeybind = null;
             for (ToggleListWidget.TEntry e : listWidget.children())
                 e.update();
