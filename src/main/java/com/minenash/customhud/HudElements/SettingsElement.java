@@ -114,8 +114,11 @@ public class SettingsElement {
         }
 
         OptionInstance<?> option = simpleOptions.get(setting);
-        if (option != null)
-            return new Tuple<>(getSimpleOptionElement(option, flags), null);
+        if (option != null) {
+            HudElement element = getSimpleOptionElement(option, flags);
+            if (element != null)
+                return new Tuple<>(element, null);
+        }
 
         if (staticIntOptions.containsKey(setting)) {
             int value = staticIntOptions.get(setting);
@@ -134,30 +137,25 @@ public class SettingsElement {
             return new NumberSupplierElement(NumberSupplierElement.of(() -> (Number) option.get(), option.get() instanceof Integer ? 0 : 1), flags);
         if (option.get() instanceof String)
             return new StringSupplierElement(() -> ((String)option.get()).isEmpty() ? "Default" : (String)option.get());
-        if (option.get() instanceof ParticleStatus) {
-            return new SpecialSupplierElement(SpecialSupplierElement.of(
-                    () -> ((ParticleStatus) option.get()).toString().toLowerCase(),
-                    () -> ((ParticleStatus) option.get()).ordinal(),
-                    () -> ((ParticleStatus) option.get()).ordinal() != 2));
-        }
-        if (option.get() instanceof ChatVisiblity) {
-            return new SpecialSupplierElement(SpecialSupplierElement.of(
-                    () -> ((ChatVisiblity) option.get()).toString().toLowerCase(),
-                    () -> ((ChatVisiblity) option.get()).ordinal(),
-                    () -> ((ChatVisiblity) option.get()).ordinal() != 2));
-        }
-        if (option.get() instanceof HumanoidArm) {
-            return new SpecialSupplierElement(SpecialSupplierElement.of(
-                    () -> ((HumanoidArm) option.get()).toString().toLowerCase(),
-                    () -> ((HumanoidArm) option.get()).ordinal(),
-                    () -> ((HumanoidArm) option.get()).ordinal() != 1));
-        }
         if (option.get() instanceof NarratorStatus)
             return new SpecialSupplierElement(SpecialSupplierElement.of(
                     () -> ((NarratorStatus) option.get()).getName().getString(),
                     () -> ((NarratorStatus) option.get()).getId(),
                     () -> ((NarratorStatus) option.get()).getId() != 0
             ));
+        if (option.get() instanceof Enum<?> current) {
+            int off = switch (current) {
+                case ParticleStatus _ -> ParticleStatus.MINIMAL.ordinal();
+                case ChatVisiblity _ -> ChatVisiblity.HIDDEN.ordinal();
+                case HumanoidArm _ -> HumanoidArm.RIGHT.ordinal();
+                default -> 0;
+            };
+            return new SpecialSupplierElement(SpecialSupplierElement.of(
+                    () -> ((Enum<?>) option.get()).name().toLowerCase(),
+                    () -> ((Enum<?>) option.get()).ordinal(),
+                    () -> ((Enum<?>) option.get()).ordinal() != off
+            ));
+        }
         return null;
     }
 
