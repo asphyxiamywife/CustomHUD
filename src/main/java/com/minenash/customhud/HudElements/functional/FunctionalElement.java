@@ -69,10 +69,26 @@ public class FunctionalElement implements HudElement {
     public static class ExitList extends FunctionalElement {
         public final UUID providerID;
         public ExitList(UUID providerID) { this.providerID = providerID; }
+
+        public int skipToEnd(List<HudElement> elements, int start) {
+            int end = start;
+            while (end < elements.size() && !isEnd(elements.get(end))) {
+                if (elements.get(end) instanceof PopList innerList)
+                    innerList.run();
+                end++;
+            }
+            return end;
+        }
+        protected boolean isEnd(HudElement element) {
+            return element instanceof PopList pop && pop.providerID.equals(providerID);
+        }
     }
-    public static class ContinueList extends FunctionalElement {
-        public final UUID providerID;
-        public ContinueList(UUID providerID) { this.providerID = providerID; }
+    public static class ContinueList extends ExitList {
+        public ContinueList(UUID providerID) { super(providerID); }
+
+        @Override protected boolean isEnd(HudElement element) {
+            return super.isEnd(element) || element instanceof AdvanceList advance && advance.providerID.equals(providerID);
+        }
     }
     public static boolean isList(HudElement element) {
         return element instanceof XList || element instanceof ListElement || element instanceof FilteredListElement;

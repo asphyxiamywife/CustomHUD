@@ -36,8 +36,6 @@
     "disable.JumpBarMixin",
     "disable.LocatorBarMixin",
     "events.ChatHudMixin",
-    "fonts.TextHandlerMixin",
-    "fonts.TextRendererMixin",
     "music.MinecraftClientAccess",
     "music.MusicTrackerAccess",
     "music.WorldEventHandlerMixin"

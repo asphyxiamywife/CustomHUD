@@ -8,7 +8,6 @@ import static com.minenash.customhud.CustomHud.CLIENT;
 
 public abstract class TextElement extends FunctionalElement {
 
-    public abstract int getTextWidth();
     public abstract Component getText();
     public int getColor(int current) {
         return  current;
