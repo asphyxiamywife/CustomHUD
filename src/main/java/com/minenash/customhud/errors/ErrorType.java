@@ -11,9 +11,9 @@ public enum ErrorType {
     TEST ("Uhhh", "", "The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script"),
     IO ("Help", "../help", "Could not load file: §c"),
 
-    VARIABLE_ERROR ("Report", "https://github.com/Minenash/CustomHUD/issues", "An error has accord trying to parse this variable. " +
+    VARIABLE_ERROR ("Report", "https://github.com/asphyxiamywife/CustomHUD/issues", "An error has accord trying to parse this variable. " +
             "Please report this along with log. You might want to double check your profile though", true),
-    PROFILE_ERROR ("Report", "https://github.com/Minenash/CustomHUD/issues", "A fatal error has accord trying to parse this profile. " +
+    PROFILE_ERROR ("Report", "https://github.com/asphyxiamywife/CustomHUD/issues", "A fatal error has accord trying to parse this profile. " +
             "Please report this along with log. You might want to double check your profile though", true),
 
     EMPTY_VARIABLE ("Variables", "variables", "No Variable Given"),
