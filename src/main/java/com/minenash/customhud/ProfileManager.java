@@ -23,7 +23,10 @@ public class ProfileManager {
 
 
     public static Profile getActive() {
-        if (!enabled) return null;
+        return enabled ? getSelected() : null;
+    }
+
+    public static Profile getSelected() {
         fallback();
         return active;
     }
