@@ -196,9 +196,9 @@ public class Attributers {
                         ItemStack stack = (ItemStack) sup.get();
                         if (stack.isEmpty()) return null;
                         int lvl = stack.getEnchantments().getLevel(entry.get());
-                        return lvl == 0 ? null : Map.entry(enchant, lvl);
+                        return lvl == 0 ? null : Map.entry(entry.get(), lvl);
                     },
-                    ENCHANTMENT, ErrorType.UNKNOWN_EFFECT_ID, ErrorType.UNKNOWN_EFFECT_METHOD, context.profile(), context.line(), context.enabled(), name);
+                    ENCHANTMENT, ErrorType.UNKNOWN_EFFECT_ID, ErrorType.UNKNOWN_EFFECT_METHOD, context.profile(), context.line(), context.enabled(), name, flags);
         return switch (name) {
             case "", "item" -> new Special(sup, ITEM_NAME, ITEM_RAW_ID, ITEM_IS_NOT_EMPTY);
             case "id" -> new SpecialId(sup, ITEM_ID, ITEM_RAW_ID, ITEM_IS_NOT_EMPTY, flags);
