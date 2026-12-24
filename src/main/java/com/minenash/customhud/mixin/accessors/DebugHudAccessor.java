@@ -9,6 +9,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface DebugHudAccessor {
 
     @Accessor LocalSampleLogger getFrameTimeLogger();
-    @Accessor LocalSampleLogger getTickTimeLogger();
 
 }
