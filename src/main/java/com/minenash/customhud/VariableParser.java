@@ -101,7 +101,7 @@ public class VariableParser {
         return slot == null ? id : Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/container/slot/" + slot + ".png");
     }
     private static final Pattern ITEM_VARIABLE_PATTERN = Pattern.compile("([\\w.-]*)(?::?([\\w.: /|-]*))?.*");
-    private static final Pattern NAMESPACED_METHOD_PATTERN = Pattern.compile("([^ :]+):(.*)");
+    private static final Pattern ID_PATH_PATTERN = Pattern.compile("([^ :]+)(:?)(.*)");
     private static final Pattern SPACE_STR_PATTERN = Pattern.compile("\"(.*)\"");
     private static final Pattern IS_LIST_PATTERN = Pattern.compile("([\\w\\s:-]+),\\s*\".*");
     private static final Pattern VELOCITY_PATTERN = Pattern.compile("(_[xyz]{1,3})?(_kph|_mph)?");
@@ -1856,10 +1856,14 @@ public class VariableParser {
 
         String src = m.group(1) == null ? "" : m.group(1);
         String method = m.group(2) == null ? "" : m.group(2);
-        Matcher namespaced = NAMESPACED_METHOD_PATTERN.matcher(method);
-        if (tryWithNamespace && namespaced.matches()) {
-            src += ":" + namespaced.group(1);
-            method = namespaced.group(2);
+        Matcher path = ID_PATH_PATTERN.matcher(method);
+        if (tryWithNamespace && path.matches()) {
+            String id = src + ":" + path.group(1);
+            boolean methodFollows = !path.group(2).isEmpty();
+            if (methodFollows || src.equals(Identifier.DEFAULT_NAMESPACE) || reader.apply(src) == null && reader.apply(id) != null) {
+                src = id;
+                method = path.group(3);
+            }
         }
 
         T value = reader.apply(src);
