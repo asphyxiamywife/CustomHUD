@@ -35,7 +35,6 @@ import org.lwjgl.glfw.GLFW;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class CustomHud implements ModInitializer {
@@ -208,51 +207,53 @@ public class CustomHud implements ModInitializer {
 		WatchKey key = CustomHud.profileWatcher.poll();
 		if (key == null)
 			return;
-		for (WatchEvent<?> event : key.pollEvents()) {
-			Path path = CustomHud.PROFILE_FOLDER.resolve((Path) event.context());
-			String fileName = path.getFileName().toString();
-			CustomHud.logInDebugMode("Filename: `" + fileName + "`");
-			if (!fileName.endsWith(".txt"))
-				continue;
-			fileName = fileName.substring(0, fileName.length()-4);
-			var profiles = ProfileManager.getProfiles().stream().collect(Collectors.toMap(p -> p.name, p -> p));
-			Profile profile = profiles.get(fileName);
-
-			if (event.kind().name().equals("ENTRY_DELETE")) {
-				if (profile != null)
-					ProfileManager.remove(profile, false);
-				continue;
-			}
-			if (event.kind().name().equals("ENTRY_CREATE")) {
-				if (profile != null) {
-					continue;
-				}
-				else
-					ProfileManager.add( Profile.parseProfile(path, fileName) );
-			}
-			if (event.kind().name().equals("ENTRY_MODIFY")) {
-				if (profile == null) {
-					logInDebugMode("CustomHud ENTRY MODIFY: You Don't Exist?");
-					continue;
-				}
-				else {
-					profile = Profile.parseProfile(path, fileName);
-					ProfileManager.replace(profile);
-					if (CLIENT.gui.screen() instanceof ErrorsScreen screen)
-						screen.changeProfile(profile);
-					if (CLIENT.gui.screen() instanceof TogglesScreen screen)
-						screen.changeProfile(profile);
-					if (CLIENT.gui.screen() instanceof NewConfigScreen screen)
-						screen.init();
-				}
-			}
-
-            LOGGER.info("Updated Profile {}", fileName);
-			if (!ignoreFirstToast)
-				showToast(fileName);
-			ignoreFirstToast = false;
-		}
+		Set<Path> changedFiles = new LinkedHashSet<>();
+		for (WatchEvent<?> event : key.pollEvents())
+			if (event.context() instanceof Path file)
+				changedFiles.add(file);
+		boolean anyUpdated = false;
+		for (Path file : changedFiles)
+			anyUpdated |= updateProfile(file);
+		if (anyUpdated && CLIENT.gui.screen() instanceof NewConfigScreen screen)
+			screen.refresh();
 		key.reset();
+	}
+
+	private static boolean updateProfile(Path file) {
+		Path path = CustomHud.PROFILE_FOLDER.resolve(file);
+		String fileName = file.toString();
+		CustomHud.logInDebugMode("Filename: `" + fileName + "`");
+		if (!fileName.endsWith(".txt"))
+			return false;
+		String name = fileName.substring(0, fileName.length()-4);
+		Profile existing = ProfileManager.find(name);
+		boolean createdInGame = ProfileManager.consumeCreatedInGame(name);
+
+		if (!Files.isRegularFile(path)) {
+			if (existing == null)
+				return false;
+			ProfileManager.remove(existing, false);
+			return true;
+		}
+		if (createdInGame && existing != null && existing.isUpToDate(path))
+			return false;
+
+		Profile profile = Profile.parseProfile(path, name);
+		if (existing == null)
+			ProfileManager.add(profile);
+		else {
+			ProfileManager.replace(profile);
+			if (CLIENT.gui.screen() instanceof ErrorsScreen screen)
+				screen.onProfileReplaced(profile);
+			if (CLIENT.gui.screen() instanceof TogglesScreen screen)
+				screen.onProfileReplaced(profile);
+		}
+
+		LOGGER.info("Updated Profile {}", name);
+		if (!ignoreFirstToast)
+			showToast(name);
+		ignoreFirstToast = false;
+		return true;
 	}
 
 	public static void resourceTriggeredReload() {

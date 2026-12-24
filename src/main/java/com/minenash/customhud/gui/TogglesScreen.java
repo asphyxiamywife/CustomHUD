@@ -41,13 +41,14 @@ public class TogglesScreen extends Screen {
     }
 
 
-    public void changeProfile(Profile profile) {
+    public void onProfileReplaced(Profile profile) {
+        if (!this.profile.name.equals(profile.name))
+            return;
         this.profile = profile;
-        init();
+        rebuildWidgets();
     }
 
     public void init() {
-        children().clear();
         this.listWidget = new ToggleListWidget(profile);
         this.addWidget(listWidget);
 
@@ -204,7 +205,7 @@ public class TogglesScreen extends Screen {
                 }).size(80, 16).build();
                 this.remove = Button.builder(Component.literal("§c-"), b -> {
                     profile.toggles.remove(keyName);
-                    init();
+                    rebuildWidgets();
                     ConfigManager.save();
                 }).size(16, 16).build();
                 this.remove.setTooltip(Tooltip.create(Component.literal("§cRemove")));

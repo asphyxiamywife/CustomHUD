@@ -12,13 +12,17 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
 
 public class ProfileManager {
 
-    private static List<Profile> profiles = new ArrayList<>();
+    private static final List<Profile> profiles = new ArrayList<>();
+    private static final Set<String> createdInGame = new HashSet<>();
     private static Profile active = null;
     public static boolean enabled = true;
 
@@ -87,6 +91,17 @@ public class ProfileManager {
         }
     }
 
+    public static Profile find(String name) {
+        for (Profile profile : profiles)
+            if (profile.name.equals(name))
+                return profile;
+        return null;
+    }
+
+    public static boolean consumeCreatedInGame(String name) {
+        return createdInGame.remove(name);
+    }
+
     public static void fallback() {
         if (active == null && !profiles.isEmpty())
             active = profiles.get(0);
@@ -111,10 +126,8 @@ public class ProfileManager {
     }
 
     public static void reorder(List<Profile> order, boolean save) {
-        for (Profile p : profiles)
-            if (!order.contains(p))
-                order.add(p);
-        profiles = order;
+        List<String> names = order.stream().map(p -> p.name).toList();
+        profiles.sort(Comparator.comparingInt(p -> names.contains(p.name) ? names.indexOf(p.name) : names.size()));
         if (save)
             ConfigManager.save();
     }
@@ -126,6 +139,7 @@ public class ProfileManager {
             Files.move(oldPath,newPath);
             Errors.moveErrors(profile.name, name);
             profile.name = name;
+            createdInGame.add(name);
             ConfigManager.save();
         } catch (IOException e) {
             CustomHud.LOGGER.error("Can't rename profile, IO Exception");
@@ -147,15 +161,18 @@ public class ProfileManager {
                 break;
             index++;
         }
+        Profile p = Profile.create(name);
         try {
-            Files.createFile(CustomHud.PROFILE_FOLDER.resolve(name + ".txt"));
+            Path path = CustomHud.PROFILE_FOLDER.resolve(name + ".txt");
+            Files.createFile(path);
+            createdInGame.add(name);
+            p.updatedDateTime = Profile.lastModified(path);
         }
         catch (Exception e) {
             CustomHud.LOGGER.error("Can't create profile file, IO Error");
             return null;
         }
 
-        Profile p = Profile.create(name);
         ProfileManager.add(p);
         return p;
     }
