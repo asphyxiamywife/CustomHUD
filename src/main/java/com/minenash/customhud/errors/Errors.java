@@ -19,6 +19,12 @@ public class Errors {
         getErrors(profileName).clear();
     }
 
+    public static void moveErrors(String fromProfile, String toProfile) {
+        List<Error> moved = getErrors(fromProfile);
+        errors.remove(fromProfile);
+        errors.put(toProfile, moved);
+    }
+
     public static Error addError(String profileName, int line, String source, ErrorType type, String context) {
         return addError(profileName, Integer.toString(line+1), source, type, context);
     }
