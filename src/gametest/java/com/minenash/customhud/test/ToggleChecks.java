@@ -8,6 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.KeyMapping;
 
+import java.util.List;
+
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
 final class ToggleChecks {
@@ -36,6 +38,7 @@ final class ToggleChecks {
             }
             context.runOnClient(client -> KeyMapping.resetMapping());
             pressAndExpect(context, "{toggle:named} after remapping", named, InputConstants.KEY_K, false, true);
+            modifierHeldForLessThanATick(context, named);
 
             context.getInput().pressKey(InputConstants.MOUSE_BUTTON_4);
             context.waitTicks(3);
@@ -48,10 +51,43 @@ final class ToggleChecks {
             context.waitTick();
             context.runOnClient(client -> check(named.key.isUnbound(),
                     "Escape did not clear the toggle key, it is now " + named.key.saveString()));
+            context.runOnClient(client -> reloadingKeepsTheKeyRegistryClean());
         } finally {
             context.setScreen(() -> null);
             context.runOnClient(client -> ProfileManager.setActive(null));
         }
+    }
+
+    private static void modifierHeldForLessThanATick(ClientGameTestContext context, Toggle toggle) {
+        context.runOnClient(client -> toggle.modifier.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_LSHIFT)));
+        pressAndExpect(context, "{toggle:named} without its modifier", toggle, InputConstants.KEY_K, false, true);
+        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+        context.getInput().holdKey(InputConstants.KEY_K);
+        context.getInput().releaseKey(InputConstants.KEY_K);
+        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(3);
+        context.runOnClient(client -> {
+            check(!toggle.getValue(), "A quick press of Shift+K was ignored");
+            toggle.modifier.setKey(InputConstants.UNKNOWN);
+        });
+    }
+
+    private static void reloadingKeepsTheKeyRegistryClean() {
+        String text = "{toggle:one} {toggle:two} {toggle_key:keyboard.j}";
+        ProfileManager.add(ProfileFixtures.parseText("Reloaded toggles", text));
+        try {
+            int before = registeredKeyMappings();
+            for (int i = 0; i < 10; i++)
+                ProfileManager.replace(ProfileFixtures.parseText("Reloaded toggles", text));
+            check(registeredKeyMappings() == before,
+                    "Ten reloads registered " + (registeredKeyMappings() - before) + " key mappings");
+        } finally {
+            ProfileManager.getProfiles().removeIf(profile -> profile.name.equals("Reloaded toggles"));
+        }
+    }
+
+    private static int registeredKeyMappings() {
+        return KeyMapping.ALL.size() + KeyMapping.MAP.values().stream().mapToInt(List::size).sum();
     }
 
     private static void pressAndExpect(ClientGameTestContext context, String label, Toggle toggle, int code, boolean isMouse, boolean expected) {

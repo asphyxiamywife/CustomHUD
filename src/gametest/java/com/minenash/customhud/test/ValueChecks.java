@@ -61,6 +61,7 @@ final class ValueChecks {
         context.runOnClient(client -> {
             graphicsMode(player, client);
             twelveHourClock();
+            check(value(player, "upload_queue").getString().equals("-"), "The upload queue is shown although it cannot be measured");
             itemCounts(player, client);
             musicDiscs(client);
             subtitles(client);
