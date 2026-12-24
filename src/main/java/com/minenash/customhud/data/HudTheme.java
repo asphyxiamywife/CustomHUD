@@ -142,7 +142,7 @@ public class HudTheme {
 
         else if (global && (  matcher = HUDSCALE_FLAG_PATTERN.matcher(line) ).matches()) {
             hudScale = Integer.parseInt(matcher.group(2));
-            hudScaleRelative = matcher.group(1) != null || scale < 0;
+            hudScaleRelative = matcher.group(1) != null || hudScale < 0;
         }
 
         else if (( matcher = FONT_FLAG_PATTERN.matcher(line) ).matches())
@@ -214,7 +214,7 @@ public class HudTheme {
     public int getTargetGuiScale() {
         if (hudScale == null)
             return CLIENT.getWindow().getGuiScale();
-        int gS = hudScaleRelative ? CLIENT.options.guiScale().get() + hudScale : hudScale;
+        int gS = hudScaleRelative ? Math.max(1, CLIENT.getWindow().getGuiScale() + hudScale) : hudScale;
         return CLIENT.isEnforceUnicode() && gS % 2 != 0 ? gS+1 : gS;
     }
 
