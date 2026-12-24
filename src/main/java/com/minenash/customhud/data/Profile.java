@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.FileTime;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -74,6 +73,15 @@ public class Profile {
         return p;
     }
 
+    public static LocalDateTime lastModified(Path path) throws IOException {
+        return LocalDateTime.ofInstant(Files.getLastModifiedTime(path).toInstant(), ZoneId.systemDefault());
+    }
+
+    public boolean isUpToDate(Path path) {
+        try { return updatedDateTime.equals(lastModified(path)); }
+        catch (IOException e) { return false; }
+    }
+
     public static Profile parseProfile(Path path, String profileName) {
         Profile profile;
         try {
@@ -100,14 +108,10 @@ public class Profile {
         Errors.clearErrors(profileName);
 
         List<String> lines;
-        FileTime dateTime;
+        LocalDateTime dateTime;
         try {
-            if(!Files.exists(path.getParent()))
-                Files.createDirectory(path.getParent());
-            if (!Files.exists(path))
-                Files.createFile(path);
             lines = Files.readAllLines(path);
-            dateTime = Files.getLastModifiedTime(path);
+            dateTime = lastModified(path);
         } catch (IOException e) {
             CustomHud.LOGGER.catching(e);
             Errors.addError(profileName, "N/A", path.getFileName().toString(), ErrorType.IO,
@@ -116,7 +120,7 @@ public class Profile {
         }
 
         Profile profile = create(profileName);
-        profile.updatedDateTime = LocalDateTime.ofInstant(dateTime.toInstant(), ZoneId.systemDefault());
+        profile.updatedDateTime = dateTime;
 
         Section section = null;
         HudTheme localTheme = profile.baseTheme.copy();

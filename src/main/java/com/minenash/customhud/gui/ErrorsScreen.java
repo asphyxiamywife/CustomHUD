@@ -46,13 +46,14 @@ public class ErrorsScreen extends Screen {
         openedFromNullScreen = parent == null;
     }
 
-    public void changeProfile(Profile profile) {
+    public void onProfileReplaced(Profile profile) {
+        if (this.profile == null || !this.profile.name.equals(profile.name))
+            return;
         this.profile = profile;
-        init();
+        rebuildWidgets();
     }
 
     protected void init() {
-        children().clear();
         this.listWidget = new ErrorListWidget(profile);
         this.addWidget(listWidget);
 
