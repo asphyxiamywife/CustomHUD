@@ -2,6 +2,7 @@ package com.minenash.customhud;
 
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.data.Toggle;
+import com.minenash.customhud.errors.Errors;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
@@ -120,10 +121,11 @@ public class ProfileManager {
 
     public static void rename(Profile profile, String name) {
         Path oldPath = CustomHud.PROFILE_FOLDER.resolve(profile.name + ".txt");
-        profile.name = name;
         try {
             Path newPath = CustomHud.PROFILE_FOLDER.resolve(name + ".txt");
             Files.move(oldPath,newPath);
+            Errors.moveErrors(profile.name, name);
+            profile.name = name;
             ConfigManager.save();
         } catch (IOException e) {
             CustomHud.LOGGER.error("Can't rename profile, IO Exception");
