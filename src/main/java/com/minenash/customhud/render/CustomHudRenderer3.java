@@ -149,7 +149,7 @@ public class CustomHudRenderer3 {
                             if (theme.convertLineBreaks && me.ignoreNewlineIfEmpty())
                                 elements.set(i, new FunctionalElement.IgnoreNewLineIfSurroundedByNewLine());
                         } else
-                            elements.addAll(i + 1, me.expand());
+                            elements.addAll(i + 1, expanded);
 
                     } else if (e instanceof IconElement ie) {
                         if (e instanceof NewTextureIconElement ntie)
