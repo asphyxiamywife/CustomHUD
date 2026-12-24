@@ -183,13 +183,13 @@ public class AttributeFunctions {
     public static final Function<Map.Entry<Holder<Enchantment>,Integer>,String> ENCHANT_FULL = (enchant) -> enchant == null ? null :
             enchant.getKey().value().getMaxLevel() == 1 ? enchant.getKey().value().description().getString()
                     : enchant.getKey().value().description().getString() + " " + I18n.get("enchantment.level." + enchant.getValue());
-    public static final Entry<Map.Entry<Enchantment,Integer>> ENCHANT_LEVEL = new Entry<> (
+    public static final Entry<Map.Entry<Holder<Enchantment>,Integer>> ENCHANT_LEVEL = new Entry<> (
             (enchant) -> enchant == null ? null : I18n.get("enchantment.level." + enchant.getValue()),
             (enchant) -> enchant == null ? null : enchant.getValue(),
             (enchant) -> enchant != null);
-    public static final Entry<Map.Entry<Enchantment,Integer>> ENCHANT_MAX_LEVEL = new Entry<> (
-            (enchant) -> enchant == null ? null : I18n.get("enchantment.level." + enchant.getKey().getMaxLevel()),
-            (enchant) -> enchant == null ? null : enchant.getKey().getMaxLevel(),
+    public static final Entry<Map.Entry<Holder<Enchantment>,Integer>> ENCHANT_MAX_LEVEL = new Entry<> (
+            (enchant) -> enchant == null ? null : I18n.get("enchantment.level." + enchant.getKey().value().getMaxLevel()),
+            (enchant) -> enchant == null ? null : enchant.getKey().value().getMaxLevel(),
             (enchant) -> enchant != null);
 
 
@@ -228,7 +228,7 @@ public class AttributeFunctions {
     public static final Function<ItemStack, Boolean> ITEM_HAS_COOLDOWN = (stack) -> stack.get(DataComponents.USE_COOLDOWN) != null;
 
 
-    public static final Function<ItemStack, Boolean> ITEM_HAS_DURABILITY = (stack) -> stack.getMaxDamage() - CLIENT.player.getMainHandItem().getDamageValue() > 0;
+    public static final Function<ItemStack, Boolean> ITEM_HAS_DURABILITY = (stack) -> stack.getMaxDamage() - stack.getDamageValue() > 0;
     public static final Function<ItemStack, Boolean> ITEM_HAS_MAX_DURABILITY = (stack) -> stack.getMaxDamage() > 0;
     public static final Function<ItemStack, Number> ITEM_DURABILITY = (stack) -> stack.getMaxDamage() - stack.getDamageValue();
     public static final Function<ItemStack, Number> ITEM_MAX_DURABILITY = (stack) -> stack.getMaxDamage();

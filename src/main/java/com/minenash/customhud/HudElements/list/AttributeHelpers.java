@@ -230,7 +230,7 @@ public class AttributeHelpers {
 
     public static List<?> bossbars(boolean all) {
         if (CLIENT.getSingleplayerServer() == null)
-            return Arrays.asList(CLIENT.gui.getBossOverlay().events.entrySet().toArray());
+            return Arrays.asList(CLIENT.gui.getBossOverlay().events.values().toArray());
 
         List<BossEvent> serverBossbars = new ArrayList<>();
         serverBossbars.addAll(CLIENT.getSingleplayerServer().getCustomBossEvents().events.values());
@@ -250,7 +250,7 @@ public class AttributeHelpers {
             if (client)
                 return CLIENT.gui.getBossOverlay().events.get(uuid);
             for (BossEvent bar : CLIENT.getSingleplayerServer().getCustomBossEvents().events.values())
-                if (bar.getId() == uuid)
+                if (bar.getId().equals(uuid))
                     return bar;
             BossEvent bb = ComplexData.bossbars.get(uuid);
             if (bb != null)
