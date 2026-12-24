@@ -9,10 +9,10 @@ import com.minenash.customhud.conditionals.Operation;
 import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.errors.Errors;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -93,8 +93,7 @@ public class Profile {
             CustomHud.LOGGER.warn("");
         }
 
-        if (profile != null)
-            profile.keyBinding = new KeyMapping("custom_hud." + profileName, InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
+        profile.keyBinding = new KeyMapping("custom_hud." + profileName, InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
         return profile;
     }
 
@@ -111,9 +110,10 @@ public class Profile {
             lines = Files.readAllLines(path);
             dateTime = Files.getLastModifiedTime(path);
         } catch (IOException e) {
-            CustomHud.LOGGER.catching(e);;
-            Errors.addError(profileName, "N/A", path.relativize(FabricLoader.getInstance().getGameDir().getParent()).toString(), ErrorType.IO, e.getMessage());
-            return null;
+            CustomHud.LOGGER.catching(e);
+            Errors.addError(profileName, "N/A", path.getFileName().toString(), ErrorType.IO,
+                    e instanceof CharacterCodingException ? "The file is not saved as UTF-8" : e.getMessage());
+            return create(profileName);
         }
 
         Profile profile = new Profile();
@@ -204,7 +204,7 @@ public class Profile {
 
                 section.xOffset = matcher.group(2) != null && !matcher.group(2).isBlank() ? ExpressionParser.parseExpression(matcher.group(2), line, profile, i, profile.enabled, profile.stacker.listProviders, false) : new Operation.Literal(0);
                 section.yOffset = matcher.group(3) != null && !matcher.group(3).isBlank() ? ExpressionParser.parseExpression(matcher.group(3), line, profile, i, profile.enabled, profile.stacker.listProviders, false) : new Operation.Literal(0);
-                section.hideOnChat = matcher.group(3) != null && !matcher.group(3).isBlank() && Boolean.parseBoolean(matcher.group(4));
+                section.hideOnChat = Boolean.parseBoolean(matcher.group(4));
 
                 String width = matcher.group(5);
                 if (width == null || width.isBlank()) section.width = -1;
