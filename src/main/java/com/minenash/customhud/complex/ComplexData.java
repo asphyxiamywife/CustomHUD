@@ -10,6 +10,7 @@ import oshi.hardware.CentralProcessor;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.LongToDoubleFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -309,7 +310,7 @@ public class ComplexData {
         }
         if (profile.enabled.tickMetrics) {
             Profiler.get().push("tickMetrics");
-            processLog(((DebugHudAccessor)client.gui.getDebugOverlay()).getTickTimeLogger(), 0.000001, 120, tickTimeMetrics);
+            processLog(client.gui.getDebugOverlay().getTickTimeLogger(), 0.000001, 120, tickTimeMetrics);
             Profiler.get().pop();
         }
         if (profile.enabled.pingMetrics) {
@@ -324,7 +325,7 @@ public class ComplexData {
         }
         if (profile.enabled.tpsMetrics) {
             Profiler.get().push("tpsMetrics");
-            processTPSLog(((DebugHudAccessor)client.gui.getDebugOverlay()).getTickTimeLogger(), tpsMetrics);
+            processTPSLog(client.gui.getDebugOverlay().getTickTimeLogger(), tpsMetrics);
             Profiler.get().pop();
         }
 
@@ -406,45 +407,32 @@ public class ComplexData {
     }
 
     public static void processLog(LocalSampleLogger log, double multiplier, int samples, double[] metrics) {
-        if (log.size() == 0) {
-            metrics[0] = metrics[1] = metrics[2] = metrics[3] = Double.NaN;
-            return;
-        }
-
-        metrics[0] = 0; //AVG
-        metrics[1] = Integer.MAX_VALUE; //MIN
-        metrics[2] = Integer.MIN_VALUE; //MAX
-        metrics[3] = Math.min(samples, log.size()-1); //SAMPLES
-
-        double avg = 0L;
-        for (int r = 0; r <  metrics[3]; ++r) {
-            double s = log.get(r) * multiplier;
-            metrics[1] = Math.min(metrics[1], s);
-            metrics[2] = Math.max(metrics[2], s);
-            avg += s;
-        }
-        metrics[0] = avg / metrics[3];
+        processLog(log, samples, metrics, sample -> sample * multiplier);
     }
 
     public static void processTPSLog(LocalSampleLogger log, double[] metrics) {
-        if (log.size() == 0) {
-            metrics[0] = metrics[1] = metrics[2] = metrics[3] = Double.NaN;
+        processLog(log, 120, metrics, sample -> Math.min(20, 1000F / (sample * 0.000001)));
+    }
+
+    private static void processLog(LocalSampleLogger log, int limit, double[] metrics, LongToDoubleFunction converter) {
+        int end = log.size();
+        if (end == 0) {
+            Arrays.fill(metrics, Double.NaN);
             return;
         }
 
-        metrics[0] = 0; //AVG
-        metrics[1] = Integer.MAX_VALUE; //MIN
-        metrics[2] = Integer.MIN_VALUE; //MAX
-        metrics[3] = Math.min(120, log.size()-1); //SAMPLES
-
-        double avg = 0L;
-        for (int r = 0; r <  metrics[3]; ++r) {
-            double s = Math.min(20, 1000F / (log.get(r) * 0.000001));
-            metrics[1] = Math.min(metrics[1], s);
-            metrics[2] = Math.max(metrics[2], s);
-            avg += s;
+        int samples = Math.min(limit, end);
+        double total = 0, min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;
+        for (int i = end - samples; i < end; i++) {
+            double value = converter.applyAsDouble(log.get(i));
+            total += value;
+            min = Math.min(min, value);
+            max = Math.max(max, value);
         }
-        metrics[0] = avg / metrics[3];
+        metrics[0] = total / samples;
+        metrics[1] = min;
+        metrics[2] = max;
+        metrics[3] = samples;
     }
 
     public static void reset() {
