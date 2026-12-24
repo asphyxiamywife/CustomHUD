@@ -7,6 +7,8 @@ import net.minecraft.client.resources.language.I18n;
 
 public class Toggle {
 
+    public static final String DIRECT_PREFIX = " ";
+
     public final String name;
     public final boolean direct;
     public final List<Integer> lines;
