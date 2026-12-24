@@ -790,7 +790,7 @@ public class VariableParser {
                 return null;
             }
 
-            Toggle toggle = profile.toggles.get(" " + name); //Space indicates key variant
+            Toggle toggle = profile.toggles.get(Toggle.DIRECT_PREFIX + name);
             if (toggle == null)
                 toggle = new Toggle(name, true, debugLine, true,
                         UnregisteredKeyMapping.create("customhud_toggle_modifier"),
@@ -798,7 +798,7 @@ public class VariableParser {
             else
                 toggle.lines.add(debugLine);
 
-            profile.toggles.put(" " + name, toggle);
+            profile.toggles.put(Toggle.DIRECT_PREFIX + name, toggle);
             return new BooleanSupplierElement(toggle::getValue);
         }
 
