@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileSystems;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardWatchEventKinds;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,6 +77,16 @@ final class ProfileFixtures {
         }
     }
 
+    static void watchProfiles() {
+        stopWatchingProfiles();
+        try {
+            CustomHud.PROFILE_FOLDER.register(CustomHud.profileWatcher, StandardWatchEventKinds.ENTRY_CREATE,
+                    StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     static Profile install(String name, String text) {
         writeInstalled(name, text);
         Profile profile = Profile.parseProfile(installedPath(name), name);
@@ -91,7 +102,7 @@ final class ProfileFixtures {
         }
     }
 
-    private static Path installedPath(String name) {
+    static Path installedPath(String name) {
         return CustomHud.PROFILE_FOLDER.resolve(name + ".txt");
     }
 

@@ -28,12 +28,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.block.LevelEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -68,6 +70,7 @@ final class ValueChecks {
             check(value(player, "upload_queue").getString().equals("-"), "The upload queue is shown although it cannot be measured");
             elytraPitchHelperListener();
             itemCounts(player, client);
+            metrics();
             musicDiscs(client);
             subtitles(client);
         });
@@ -146,6 +149,27 @@ final class ValueChecks {
             state.forEachText(text -> texts[0]++);
             check(texts[0] == 1, "{" + icon + "} drew " + texts[0] + " item counts");
         }
+    }
+
+    private static void metrics() {
+        var log = new LocalSampleLogger(1);
+        for (int sample = 1; sample <= 2; sample++)
+            log.logSample(sample * 50_000_000L);
+        checkMetrics(log, 75, 50, 100, 2);
+        for (int sample = 1; sample <= 300; sample++)
+            log.logSample(sample * 1_000_000L);
+        checkMetrics(log, 240.5, 181, 300, 120);
+        double[] tps = new double[4];
+        ComplexData.processTPSLog(log, tps);
+        check(Math.abs(tps[1] - 1000 / 300.0) < 0.001 && tps[3] == 120, "The latest ticks give " + Arrays.toString(tps) + " TPS");
+    }
+
+    private static void checkMetrics(LocalSampleLogger log, double... expected) {
+        double[] actual = new double[4];
+        ComplexData.processLog(log, 0.000001, 120, actual);
+        for (int i = 0; i < expected.length; i++)
+            check(Math.abs(actual[i] - expected[i]) < 0.001,
+                    "Average, minimum, maximum and count are " + Arrays.toString(actual) + " instead of " + Arrays.toString(expected));
     }
 
     private static void musicDiscs(Minecraft client) {

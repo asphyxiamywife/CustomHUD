@@ -4,12 +4,10 @@ import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.complex.ComplexData;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.mixin.accessors.ChatComponentAccessor;
-import com.minenash.customhud.render.CustomHudRenderer3;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
@@ -17,7 +15,6 @@ import net.minecraft.client.gui.components.debug.DebugScreenProfile;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,6 +54,7 @@ final class DebugShortcutChecks {
             ComplexData.update(ProfileManager.getActive());
             check(ValueChecks.value(ProfileManager.getActive(), "target_entity_id").getString().equals("minecraft:cow"),
                     "Cow is not targeted in the hitbox scene");
+            AttributeChecks.targetEntity();
         });
         context.takeScreenshot("values_target_entity");
 
@@ -193,11 +191,7 @@ final class DebugShortcutChecks {
     }
 
     private static boolean hasCustomText(Minecraft client) {
-        var state = new GuiRenderState();
-        CustomHudRenderer3.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0));
-        int[] count = {0};
-        state.forEachText(text -> count[0]++);
-        return count[0] > 0;
+        return !HudText.extract(client).isEmpty();
     }
 
     private static void assertProfiler(ClientGameTestContext context, Scenario scenario) {
