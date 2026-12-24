@@ -4,14 +4,17 @@ import com.google.gson.JsonParser;
 import com.minenash.customhud.ConfigManager;
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.data.Profile;
+import com.minenash.customhud.data.Toggle;
 import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.errors.Errors;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Set;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -23,6 +26,7 @@ final class ProfileStorageChecks {
             unreadableProfile();
             selectionSurvivesDisabling();
             hideOnChat();
+            toggleKeysSurviveRestarting();
         });
     }
 
@@ -68,6 +72,42 @@ final class ProfileStorageChecks {
             ProfileManager.enabled = true;
             ProfileManager.setActive(null);
         }
+    }
+
+    private static void toggleKeysSurviveRestarting() {
+        String name = "Saved toggles";
+        InputConstants.Key key = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_K);
+        InputConstants.Key modifier = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_LSHIFT);
+        Toggle original = ProfileFixtures.install(name, "{toggle:show_coords}").toggles.get("show_coords");
+        original.key.setKey(key);
+        original.modifier.setKey(modifier);
+        try {
+            ConfigManager.save();
+            checkRestoredToggle(name, key, modifier, "Restarting");
+
+            Files.writeString(ConfigManager.CONFIG, Files.readString(ConfigManager.CONFIG)
+                    .replace("\"name\": \"show_coords\"", "\"name\": \"show coords\""));
+            checkRestoredToggle(name, key, modifier, "Updating from an older version");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } finally {
+            ProfileManager.remove(findProfile(name), true);
+        }
+    }
+
+    private static void checkRestoredToggle(String profile, InputConstants.Key key, InputConstants.Key modifier, String action) {
+        ProfileManager.getProfiles().clear();
+        ProfileManager.setActive(null);
+        ConfigManager.load();
+        var toggles = findProfile(profile).toggles;
+        check(toggles.keySet().equals(Set.of("show_coords")), action + " left the toggles " + toggles.keySet());
+        Toggle toggle = toggles.get("show_coords");
+        check(toggle.key.key.equals(key) && toggle.modifier.key.equals(modifier),
+                action + " changed the toggle key to " + toggle.modifier.saveString() + " + " + toggle.key.saveString());
+    }
+
+    private static Profile findProfile(String name) {
+        return ProfileManager.getProfiles().stream().filter(profile -> profile.name.equals(name)).findFirst().orElseThrow();
     }
 
     private static String savedSelection() {

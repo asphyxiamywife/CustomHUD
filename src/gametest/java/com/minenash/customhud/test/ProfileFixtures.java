@@ -1,11 +1,14 @@
 package com.minenash.customhud.test;
 
+import com.minenash.customhud.CustomHud;
+import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.errors.Errors;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
 import java.nio.file.StandardOpenOption;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -62,6 +65,43 @@ final class ProfileFixtures {
         check(profile != null && !Errors.hasErrors(name), name + ": " + Errors.getErrors(name));
         check(!profile.sections.isEmpty(), name + " has no sections");
         return profile;
+    }
+
+    static void stopWatchingProfiles() {
+        try {
+            CustomHud.profileWatcher.close();
+            CustomHud.profileWatcher = FileSystems.getDefault().newWatchService();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static Profile install(String name, String text) {
+        writeInstalled(name, text);
+        Profile profile = Profile.parseProfile(installedPath(name), name);
+        ProfileManager.add(profile);
+        return profile;
+    }
+
+    static void writeInstalled(String name, String text) {
+        try {
+            Files.writeString(installedPath(name), text);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static Path installedPath(String name) {
+        return CustomHud.PROFILE_FOLDER.resolve(name + ".txt");
+    }
+
+    static String fixtureText(String name) {
+        try {
+            return Files.readString(FabricLoader.getInstance().getModContainer("custom_hud_tests")
+                    .orElseThrow().findPath("profiles/" + name + ".txt").orElseThrow());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static Profile parseText(String name, String text) {

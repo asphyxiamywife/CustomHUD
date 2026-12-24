@@ -15,6 +15,7 @@ import com.minenash.customhud.render.RenderPiece;
 import com.minenash.customhud.test.mixin.OptionInstanceAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,6 +30,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.block.LevelEvent;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.Logger;
 
 import java.util.List;
 import java.util.Map;
@@ -61,6 +64,8 @@ final class ValueChecks {
         context.runOnClient(client -> {
             graphicsMode(player, client);
             twelveHourClock();
+            check(value(player, "upload_queue").getString().equals("-"), "The upload queue is shown although it cannot be measured");
+            elytraPitchHelperListener();
             itemCounts(player, client);
             musicDiscs(client);
             subtitles(client);
@@ -122,6 +127,12 @@ final class ValueChecks {
         for (int i = 0; i < hours.length; i++)
             check(IntegerSuppliers.toTwelveHour(hours[i]) == expected[i],
                     hours[i] + ":00 is shown as " + IntegerSuppliers.toTwelveHour(hours[i]));
+    }
+
+    private static void elytraPitchHelperListener() {
+        boolean listening = ((Logger) LogManager.getRootLogger()).getAppenders().containsKey("CustomHudInProcessRecords");
+        check(listening == FabricLoader.getInstance().isModLoaded("elytrapitchhelper"),
+                listening ? "Every log record is inspected without Elytra Pitch Helper" : "Elytra Pitch Helper is not tracked");
     }
 
     private static void itemCounts(Profile profile, Minecraft client) {
