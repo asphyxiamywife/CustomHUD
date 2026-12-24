@@ -91,7 +91,7 @@ public class FunctionalElement implements HudElement {
         }
     }
     public static boolean isList(HudElement element) {
-        return element instanceof XList || element instanceof ListElement || element instanceof FilteredListElement;
+        return element instanceof XList || element instanceof ListElement;
     }
 
     public static class CreateListElement extends FunctionalElement {
