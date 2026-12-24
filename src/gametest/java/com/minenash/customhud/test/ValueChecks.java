@@ -130,7 +130,7 @@ final class ValueChecks {
             var state = new GuiRenderState();
             var element = (IconElement) value(profile, icon);
             element.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0),
-                    new RenderPiece(element, null, null, 0, 0, 0xFFFFFFFF, 0, false, false));
+                    new RenderPiece(element, null, 0, 0, 0xFFFFFFFF, 0, false, false));
             int[] texts = {0};
             state.forEachText(text -> texts[0]++);
             check(texts[0] == 1, "{" + icon + "} drew " + texts[0] + " item counts");

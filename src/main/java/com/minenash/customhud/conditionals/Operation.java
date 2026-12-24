@@ -1,15 +1,22 @@
 package com.minenash.customhud.conditionals;
 
 import com.minenash.customhud.CustomHud;
+import com.minenash.customhud.HudElements.interfaces.ExecuteElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.interfaces.IdElement;
 import com.minenash.customhud.HudElements.interfaces.MultiElement;
 import com.minenash.customhud.HudElements.functional.FunctionalElement;
 import com.minenash.customhud.HudElements.icon.IconElement;
 import com.minenash.customhud.HudElements.list.ListCountElement;
+import com.minenash.customhud.HudElements.text.TextElement;
 import com.minenash.customhud.complex.ListManager;
+import com.minenash.customhud.data.CHFormatting;
+import com.minenash.customhud.data.HudTheme;
+import com.minenash.customhud.render.CustomHudRenderer3;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
@@ -25,27 +32,44 @@ public interface Operation {
 
     record Length(List<HudElement> elements) implements Operation {
         public double getValue() {
+            List<HudElement> remaining = new ArrayList<>(elements);
+            remaining.add(new FunctionalElement());
+            HudTheme theme = CustomHudRenderer3.theme == null ? HudTheme.defaults() : CustomHudRenderer3.theme;
+            CHFormatting formatting = theme.fgColor.copy();
+            StringBuilder text = new StringBuilder();
             double length = 0;
-            for (HudElement element : elements)
-                length += getLength(element);
+            for (int i = 0; i < remaining.size(); i++) {
+                HudElement element = remaining.get(i);
+                if (!(element instanceof FunctionalElement)) {
+                    text.append(element.getString());
+                    continue;
+                }
+                if (element instanceof ExecuteElement execute) {
+                    execute.run();
+                    continue;
+                }
+                if (!text.isEmpty()) {
+                    length += getWidth(Component.literal(formatting.getFormatting() + text), theme);
+                    text.setLength(0);
+                }
+                if (element instanceof TextElement styled)
+                    length += getWidth(styled.getText(), theme);
+                else if (element instanceof MultiElement multi)
+                    remaining.addAll(i + 1, multi.expand());
+                else if (element instanceof IconElement icon)
+                    length += icon.getTextWidth();
+                else if (element instanceof FunctionalElement.ChangeFormatting change && change.getFormatting() != null)
+                    formatting.apply(change.getFormatting(), theme);
+                else if (element instanceof FunctionalElement.ChangeTheme change)
+                    theme = change.theme;
+                else if (element instanceof FunctionalElement.ExitList exit)
+                    i = exit.skipToEnd(remaining, i + 1) - 1;
+            }
             return length;
         }
 
-        private double getLength(HudElement element) {
-            if (element instanceof IconElement ie)
-                return ie.getTextWidth();
-            if (element instanceof FunctionalElement) {
-                if (element instanceof FunctionalElement.XList xl)
-                    xl.run();
-                return 0;
-            }
-            if (!(element instanceof MultiElement me))
-                return CLIENT.font.width(element.getString());
-
-            double length = 0;
-            for (HudElement e : me.expand())
-                length += getLength(e);
-            return length;
+        private static int getWidth(Component text, HudTheme theme) {
+            return CLIENT.font.width(CustomHudRenderer3.withFont(text, theme.font));
         }
 
         @Override

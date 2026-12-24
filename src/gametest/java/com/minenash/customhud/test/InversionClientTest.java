@@ -100,7 +100,7 @@ public final class InversionClientTest implements FabricClientGameTest {
         }
 
         private static void draw(SimpleTextureIconElement icon, GuiGraphicsExtractor graphics, int x, int y) {
-            icon.extractRenderState(graphics, new RenderPiece(icon, null, null, x, y + 2, 0xffffffff, 0, false, false));
+            icon.extractRenderState(graphics, new RenderPiece(icon, null, x, y + 2, 0xffffffff, 0, false, false));
         }
     }
 }
