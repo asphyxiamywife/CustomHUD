@@ -2,14 +2,35 @@ package com.minenash.customhud.test;
 
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.VariableParser;
+import com.minenash.customhud.HudElements.icon.IconElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.list.ListProviderSet;
+import com.minenash.customhud.HudElements.supplier.IntegerSuppliers;
 import com.minenash.customhud.complex.ComplexData;
+import com.minenash.customhud.complex.MusicAndRecordTracker;
+import com.minenash.customhud.complex.SubtitleTracker;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.errors.Errors;
+import com.minenash.customhud.render.RenderPiece;
+import com.minenash.customhud.test.mixin.OptionInstanceAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.GraphicsPreset;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.JukeboxSong;
+import net.minecraft.world.level.block.LevelEvent;
 
+import java.util.List;
 import java.util.Map;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
@@ -36,6 +57,13 @@ final class ValueChecks {
             check(!value(player, "creative").getBoolean(), "Creative value is true in survival");
             check(value(player, "username").getString().equals(client.getUser().getName()), "Username mismatch");
             check(!value(player, "item:main").getString().isBlank(), "Held item value is empty");
+        });
+        context.runOnClient(client -> {
+            graphicsMode(player, client);
+            twelveHourClock();
+            itemCounts(player, client);
+            musicDiscs(client);
+            subtitles(client);
         });
         world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setHealth(14));
         context.waitTicks(2);
@@ -69,7 +97,73 @@ final class ValueChecks {
         world.getServer().runCommand("execute at @p run setblock ~2 ~1 ~4 minecraft:oak_log[axis=x]");
         context.waitTick();
         context.waitTicks(2);
-        context.runOnClient(client -> ProfileFixtures.report("PASS: evaluated player/world values, live health update, target block/fluid and property list"));
+        context.runOnClient(client -> ProfileFixtures.report("PASS: evaluated player/world values, graphics mode, 12-hour clock, item counts, music discs, subtitles, live health update, target block/fluid and property list"));
+    }
+
+    private static void graphicsMode(Profile profile, Minecraft client) {
+        GraphicsPreset original = client.options.graphicsPreset().get();
+        var option = (OptionInstanceAccessor) (Object) client.options.graphicsPreset();
+        try {
+            for (GraphicsPreset preset : GraphicsPreset.values()) {
+                option.customhud$setValueSilently(preset);
+                HudElement mode = value(profile, "graphics_mode");
+                check(mode.getString().equals(preset.getSerializedName()),
+                        "graphics_mode: expected " + preset.getSerializedName() + ", got " + mode.getString());
+                number(profile, "graphics_mode", preset.ordinal());
+            }
+        } finally {
+            option.customhud$setValueSilently(original);
+        }
+    }
+
+    private static void twelveHourClock() {
+        int[] hours = {0, 1, 11, 12, 13, 23};
+        int[] expected = {12, 1, 11, 12, 1, 11};
+        for (int i = 0; i < hours.length; i++)
+            check(IntegerSuppliers.toTwelveHour(hours[i]) == expected[i],
+                    hours[i] + ":00 is shown as " + IntegerSuppliers.toTwelveHour(hours[i]));
+    }
+
+    private static void itemCounts(Profile profile, Minecraft client) {
+        for (String icon : List.of("itemcount_icon:minecraft:cobblestone", "item:h1:icon -rich")) {
+            var state = new GuiRenderState();
+            var element = (IconElement) value(profile, icon);
+            element.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0),
+                    new RenderPiece(element, null, null, 0, 0, 0xFFFFFFFF, 0, false, false));
+            int[] texts = {0};
+            state.forEachText(text -> texts[0]++);
+            check(texts[0] == 1, "{" + icon + "} drew " + texts[0] + " item counts");
+        }
+    }
+
+    private static void musicDiscs(Minecraft client) {
+        var songs = client.level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG);
+        BlockPos jukebox = client.player.blockPosition();
+        MusicAndRecordTracker.records.clear();
+        try {
+            MultiplayerProbe.run(() -> songs.listElements().forEach(song -> {
+                client.level.levelEvent(LevelEvent.SOUND_PLAY_JUKEBOX_SONG, jukebox, songs.getId(song.value()));
+                ItemStack icon = MusicAndRecordTracker.records.getLast().icon;
+                check(JukeboxSong.fromStack(icon).flatMap(Holder::unwrapKey).equals(song.unwrapKey()),
+                        song.key().identifier() + " has the icon " + icon + " in multiplayer");
+            }));
+        } finally {
+            client.level.levelEvent(LevelEvent.SOUND_STOP_JUKEBOX_SONG, jukebox, 0);
+            MusicAndRecordTracker.records.clear();
+        }
+    }
+
+    private static void subtitles(Minecraft client) {
+        SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("minecraft:entity.cow.ambient"));
+        SubtitleTracker.INSTANCE.setEnable(true);
+        try {
+            client.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1));
+            check(SubtitleTracker.INSTANCE.entries.size() == 1,
+                    "Expected one tracked subtitle, got " + SubtitleTracker.INSTANCE.entries.size());
+        } finally {
+            SubtitleTracker.INSTANCE.setEnable(false);
+            SubtitleTracker.INSTANCE.entries.clear();
+        }
     }
 
     static HudElement value(Profile profile, String name) {

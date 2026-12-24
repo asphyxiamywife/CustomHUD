@@ -9,6 +9,7 @@
 &fCores: {cpu_cores} | Threads: {cpu_threads} | Usage: {cpu_usage}%
 &fItem: {icon:minecraft:diamond}
 &fMain hand with durability/cooldown: {item:main:icon -rich}
+&fItem counts: {itemcount_icon:minecraft:cobblestone} {item:h1:icon -rich}
 &fWhole texture: {icon:minecraft:textures/item/diamond.png}
 &fCropped texture: {icon:minecraft:textures/item/diamond.png,0,0,16,16,16,16}
 &fInverted texture: {crosshair:minecraft:textures/item/diamond.png}
