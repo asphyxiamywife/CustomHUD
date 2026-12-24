@@ -418,7 +418,7 @@ public class AttributeFunctions {
     public static final Function<?,Boolean> MOD_IS_LIBRARY = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.LIBRARY);
     public static final Function<?,Boolean> MOD_IS_CLIENT = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.CLIENT);
     public static final Function<?,Boolean> MOD_IS_DEPRECATED = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.DEPRECATED);
-    public static final Function<?,Boolean> MOD_IS_PATCHWORK = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.PATCHWORK_FORGE);
+    public static final Function<?,Boolean> MOD_IS_PATCHWORK = (mod) -> false;
     public static final Function<?,Boolean> MOD_IS_FROM_MODPACK = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.MODPACK);
     public static final Function<?,Boolean> MOD_IS_MINECRAFT = (mod) -> ((Mod)mod).getBadges().contains(Mod.Badge.MINECRAFT);
 
