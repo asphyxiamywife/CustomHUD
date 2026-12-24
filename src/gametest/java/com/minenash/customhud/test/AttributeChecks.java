@@ -4,12 +4,16 @@ import com.minenash.customhud.HudElements.RomanNumeralElement;
 import com.minenash.customhud.HudElements.SettingsElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.list.AttributeHelpers;
+import com.minenash.customhud.HudElements.list.ListProviderSet;
 import com.minenash.customhud.HudElements.supplier.NumberSupplierElement;
 import com.minenash.customhud.ProfileManager;
+import com.minenash.customhud.VariableParser;
 import com.minenash.customhud.complex.ComplexData;
 import com.minenash.customhud.data.Flags;
 import com.minenash.customhud.data.HudTheme;
 import com.minenash.customhud.data.Profile;
+import com.minenash.customhud.errors.ErrorType;
+import com.minenash.customhud.errors.Errors;
 import com.minenash.customhud.render.CustomHudRenderer3;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
@@ -68,6 +72,7 @@ final class AttributeChecks {
                 expect(prefix + "id -path", "sharpness");
                 expect(prefix + "name -uc", "SHARPNESS");
             }
+            expect("item:main:enchant:minecraft:sharpness", value("item:main:enchant:sharpness").getString());
             expect("item:main:enchants, \"{e:full} of {e:max_level}\"", "Sharpness III of V");
         } finally {
             client.player.setItemInHand(InteractionHand.MAIN_HAND, original);
@@ -96,6 +101,13 @@ final class AttributeChecks {
         expect("effect:speed:name", "Speed");
         expect("effect:minecraft:speed:name", "Speed");
         expect("bossbar:customhud:test:name", BOSS);
+
+        expect("effect:minecraft:speed", value("effect:speed").getString());
+        expect("effect:minecraft:speed -uc", value("effect:speed -uc").getString());
+        expect("attribute:minecraft:max_health", value("attribute:max_health").getString());
+        expectError("effect:speed:nmae", ErrorType.UNKNOWN_EFFECT_METHOD, "nmae");
+        expectError("effect:minecraft:spede", ErrorType.UNKNOWN_EFFECT_ID, "minecraft:spede");
+        expectError("bossbar:test:nmae", ErrorType.UNKNOWN_BOSSBAR_METHOD, "nmae");
     }
 
     private static void bossBars() {
@@ -147,6 +159,14 @@ final class AttributeChecks {
 
     private static HudElement value(String name) {
         return ValueChecks.value(Profile.create(name), name);
+    }
+
+    private static void expectError(String name, ErrorType type, String context) {
+        Profile profile = Profile.create(name);
+        VariableParser.parseElement("{" + name + "}", profile, 0, profile.enabled, new ListProviderSet());
+        var errors = Errors.getErrors(profile.name);
+        check(errors.size() == 1 && errors.getFirst().type() == type && errors.getFirst().context().equals(context),
+                "{" + name + "}: expected " + type + " for " + context + ", got " + errors);
     }
 
     private static void expect(String name, String expected) {
