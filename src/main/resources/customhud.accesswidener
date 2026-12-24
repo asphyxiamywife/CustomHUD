@@ -27,6 +27,8 @@ accessible	field	net/minecraft/world/level/entity/PersistentEntitySectionManager
 accessible	field	net/minecraft/world/level/entity/PersistentEntitySectionManager	loadingInbox	Ljava/util/Queue;
 accessible	field	net/minecraft/world/level/entity/PersistentEntitySectionManager	chunksToUnload	Lit/unimi/dsi/fastutil/longs/LongSet;
 accessible	field	net/minecraft/client/KeyMapping	clickCount	I
+accessible	field	net/minecraft/client/KeyMapping	ALL	Ljava/util/Map;
+accessible	field	net/minecraft/client/KeyMapping	MAP	Ljava/util/Map;
 accessible	method	net/minecraft/world/scores/Scoreboard	getOrCreatePlayerInfo	(Ljava/lang/String;)Lnet/minecraft/world/scores/PlayerScores;
 accessible	field	net/minecraft/world/scores/PlayerScores	scores	Lit/unimi/dsi/fastutil/objects/Reference2ObjectOpenHashMap;
 accessible	field	net/minecraft/client/gui/screens/Screen	renderables	Ljava/util/List;
