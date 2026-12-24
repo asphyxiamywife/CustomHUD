@@ -57,6 +57,7 @@ final class HudScaleChecks {
             check(window.getGuiScale() == 3 && before.equals(graphics.pose()), "Scale/matrix leaked after exception");
 
             relativeHudScale(client);
+            relativeNiceScale(client);
             renderedScale(client, null, 3);
         } finally {
             profile.baseTheme.hudScale = savedHudScale;
@@ -80,6 +81,15 @@ final class HudScaleChecks {
             }
         } finally {
             guiScale.customhud$setValueSilently(original);
+        }
+    }
+
+    private static void relativeNiceScale(Minecraft client) {
+        for (int offset : new int[]{-1, -2, -3, -9}) {
+            float scale = ProfileFixtures.parseText("Nice scale", "==nicescale:" + offset + "==\nText").baseTheme.getScale();
+            float expected = Math.max(1, 3 + offset) / 3F;
+            check(scale == expected, "nicescale:" + offset + " with GUI scale " + client.getWindow().getGuiScale()
+                    + " is scaled by " + scale + " instead of " + expected);
         }
     }
 

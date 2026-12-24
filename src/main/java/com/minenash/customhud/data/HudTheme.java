@@ -208,7 +208,7 @@ public class HudTheme {
         if (scaleMethod == ScaleMethod.DIRECT)
             return scale;
         float gui = (float) CLIENT.getWindow().getGuiScale();
-        float target = scaleMethod == ScaleMethod.GUI ? scale : gui + scale;
+        float target = scaleMethod == ScaleMethod.GUI ? scale : Math.max(1, gui + scale);
         return target / gui;
     }
     public int getTargetGuiScale() {
