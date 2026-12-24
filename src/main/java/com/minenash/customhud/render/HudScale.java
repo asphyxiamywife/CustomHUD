@@ -9,10 +9,9 @@ public final class HudScale {
     private HudScale() {}
 
     public static void extract(GuiGraphicsExtractor graphics, Profile profile, Runnable extraction) {
-        int target = profile == null || profile.baseTheme.hudScale == null
-                ? 0 : profile.baseTheme.getTargetGuiScale();
         Window window = Minecraft.getInstance().getWindow();
         int originalScale = window.getGuiScale();
+        int target = profile == null ? originalScale : profile.baseTheme.getTargetGuiScale();
         if (target <= 0 || target == originalScale) {
             extraction.run();
             return;
