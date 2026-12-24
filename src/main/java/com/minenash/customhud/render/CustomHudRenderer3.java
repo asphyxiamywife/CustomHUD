@@ -37,10 +37,6 @@ public class CustomHudRenderer3 {
                 || (profile.hudHiddenBehavior == HudHiddenBehavior.SHOW_IF_SCREEN && client.options.hideGui && client.screen == null))
             return;
 
-        HudScale.extract(context, profile, () -> extractRenderState(context, profile));
-    }
-
-    private static void extractRenderState(GuiGraphicsExtractor context, Profile profile) {
         boolean isChatOpen = client.screen instanceof ChatScreen;
 
         List<RenderPiece> pieces = new ArrayList<>();
