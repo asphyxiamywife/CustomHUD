@@ -23,7 +23,7 @@ public class KeyBindingMixin {
         if (activeProfile != null) {
             for (Toggle t : activeProfile.toggles.values()) {
                 if (t.key.key.equals(key))
-                    ++t.key.clickCount;
+                    t.onKeyPressed();
             }
         }
 
