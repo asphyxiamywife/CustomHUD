@@ -43,7 +43,7 @@ public class RomanNumeralElement extends FunctionalElement implements HudElement
 
         return List.of(
                 new FunctionalElement.ChangeTheme(copy),
-                new StringElement( precision ? convert(base.getNumber().intValue()) : convert(base.getNumber().doubleValue()) ),
+                new StringElement( convert(base.getNumber()) ),
                 new FunctionalElement.ChangeTheme(CustomHudRenderer3.theme.copy())
         );
     }
@@ -51,6 +51,12 @@ public class RomanNumeralElement extends FunctionalElement implements HudElement
     @Override
     public boolean ignoreNewlineIfEmpty() {
         return true;
+    }
+
+    private String convert(Number num) {
+        if (!Double.isFinite(num.doubleValue()))
+            return "-";
+        return precision ? convert(num.doubleValue()) : convert(num.intValue());
     }
 
     public static String convert(int num) {
@@ -89,8 +95,6 @@ public class RomanNumeralElement extends FunctionalElement implements HudElement
     }
 
     public static String convert(double num) {
-        if (num == 0) return "N";
-
         boolean neg = num < 0;
         if (neg)
             num *= -1;
@@ -98,6 +102,8 @@ public class RomanNumeralElement extends FunctionalElement implements HudElement
         int twelfths = (int) Math.round((num % 1) * 12);
         if (twelfths == 12)
             num++;
+        if (num < 1 && twelfths == 0)
+            return "N";
 
         return (neg ? "-" : "") + (num < 1 ? "" : _convert( (int) num) )
                 + switch ( twelfths ) {
