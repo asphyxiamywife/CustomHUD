@@ -1,5 +1,6 @@
 package com.minenash.customhud.mixin;
 
+import com.minenash.customhud.CustomHud;
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.data.Toggle;
@@ -15,6 +16,9 @@ public class KeyBindingMixin {
 
     @Inject(method = "click", at = @At("TAIL"))
     private static void checkKeybinds(InputConstants.Key key, CallbackInfo ci) {
+        if (key.equals(InputConstants.UNKNOWN))
+            return;
+
         for (Profile p : ProfileManager.getProfiles()) {
             if (p.keyBinding.key.equals(key))
                 ++p.keyBinding.clickCount;
@@ -22,8 +26,8 @@ public class KeyBindingMixin {
         Profile activeProfile = ProfileManager.getActive();
         if (activeProfile != null) {
             for (Toggle t : activeProfile.toggles.values()) {
-                if (t.key.key.equals(key))
-                    t.onKeyPressed();
+                if (t.key.key.equals(key) && CustomHud.isKeybindPressed(t.modifier))
+                    ++t.key.clickCount;
             }
         }
 

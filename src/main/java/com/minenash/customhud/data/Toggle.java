@@ -17,8 +17,6 @@ public class Toggle {
     public boolean value;
     public long lastPressed = 0;
 
-    private int pendingPresses = 0;
-
     public Toggle(String name, boolean direct, int line, boolean inProfile, KeyMapping modifier, KeyMapping key) {
         this.name = name;
         this.direct = direct;
@@ -27,17 +25,6 @@ public class Toggle {
         this.modifier = modifier;
         this.key = key;
         this.inProfile = inProfile;
-    }
-
-    public void onKeyPressed() {
-        pendingPresses++;
-    }
-
-    public boolean consumePress() {
-        if (pendingPresses == 0)
-            return false;
-        pendingPresses--;
-        return true;
     }
 
     public boolean getValue() {
