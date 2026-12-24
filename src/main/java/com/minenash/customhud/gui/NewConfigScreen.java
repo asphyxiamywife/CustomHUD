@@ -86,6 +86,14 @@ public class NewConfigScreen extends Screen {
                 .pos(this.width / 2 - 155 + 160, this.height - 26).size(150, 20).build() );
     }
 
+    public void refresh() {
+        if (mode == Mode.REORDER)
+            profiles.doneMoving();
+        double scroll = profiles.scrollAmount();
+        rebuildWidgets();
+        profiles.setScrollAmount(scroll);
+    }
+
     private static final Style ICONS = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("custom_hud", "icons")));
     private static final Style DEFAULT = Style.EMPTY.withFont(FontDescription.DEFAULT);
     private Component linkText(String icon, String msg) {
