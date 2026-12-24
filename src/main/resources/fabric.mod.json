@@ -9,7 +9,8 @@
     "Minenash"
   ],
   "contact": {
-    "sources": "https://github.com/asphyxiamywife/CustomHUD"
+    "sources": "https://github.com/asphyxiamywife/CustomHUD",
+    "issues": "https://github.com/asphyxiamywife/CustomHUD/issues"
   },
 
   "license": "MIT",
