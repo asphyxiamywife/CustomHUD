@@ -69,6 +69,10 @@ public class CustomHud implements ModInitializer {
 
 		VanillaHudIntegration.register();
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> delayedInitialize());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			if (saveDelay >= 0)
+				ConfigManager.save();
+		});
 
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("custom_hud", "hud"), CustomHudRenderer3::extractRenderState);
 
@@ -170,8 +174,10 @@ public class CustomHud implements ModInitializer {
 		Profile activeProfile = ProfileManager.getActive();
 		if (activeProfile != null) {
 			for (Toggle t : activeProfile.toggles.values()) {
-				if (t.key.consumeClick())
+				if (t.key.consumeClick()) {
 					t.toggle();
+					saveDelay = 100;
+				}
 			}
 		}
 

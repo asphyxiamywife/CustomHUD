@@ -193,6 +193,8 @@ public class ConfigManager {
                 Toggle toggle = p.toggles.get(name);
                 if (toggle == null)
                     toggle = findUnboundToggleByDisplayName(p, name);
+                if (toggle == null && name.startsWith(Toggle.DIRECT_PREFIX))
+                    continue;
                 if (toggle == null) {
                     toggle = new Toggle(name.replace('_', ' '), false, -1, false,
                             UnregisteredKeyMapping.create("customhud_toggle_modifier"),
@@ -203,6 +205,8 @@ public class ConfigManager {
                     toggle.key.setKey(InputConstants.UNKNOWN);
                 else
                     setKey(toggle.key, keyTranslation);
+                if (obj.get("value") instanceof JsonPrimitive value && value.isBoolean())
+                    toggle.value = value.getAsBoolean();
             }
         }
     }
@@ -257,7 +261,7 @@ public class ConfigManager {
         for (Profile profile : ProfileManager.getProfiles()) {
             for (var entry : profile.toggles.entrySet()) {
                 Toggle toggle = entry.getValue();
-                if (toggle.direct || toggle.key.isUnbound())
+                if (toggle.key.isUnbound())
                     continue;
                 JsonObject obj = new JsonObject();
                 obj.addProperty("profile", profile.name);
