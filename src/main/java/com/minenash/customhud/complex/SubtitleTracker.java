@@ -31,7 +31,7 @@ public class SubtitleTracker implements SoundEventListener {
     }
 
     @Override
-    public void onPlaySound(SoundInstance sound, WeighedSoundEvents soundSet, float range) {
+    public void onPlaySound(SoundInstance sound, WeighedSoundEvents soundSet, float range, boolean loaded) {
         if (soundSet.getSubtitle() != null) {
             Component text = soundSet.getSubtitle();
             if (!this.entries.isEmpty()) {
