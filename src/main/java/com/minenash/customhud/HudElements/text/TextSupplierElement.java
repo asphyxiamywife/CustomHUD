@@ -23,10 +23,6 @@ public class TextSupplierElement extends TextElement {
         this.supplier = supplier;
     }
 
-    public int getTextWidth() {
-        return CLIENT.font.width(getText());
-    }
-
     public Component getText() {
         return sanitize(supplier, Component.literal("-"));
     }
