@@ -41,6 +41,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
 import com.minenash.customhud.util.Tuple;
+import com.minenash.customhud.util.UnregisteredKeyMapping;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -736,8 +737,8 @@ public class VariableParser {
             Toggle toggle = profile.toggles.get(name);
             if (toggle == null) //Replace with saved key
                 toggle = new Toggle(name.replace('_', ' '), false, debugLine, true,
-                        new KeyMapping("customhud_toggle_" + randomUUID(), InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT),
-                        new KeyMapping("customhud_toggle_" + randomUUID(), InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT));
+                        UnregisteredKeyMapping.create("customhud_toggle_modifier"),
+                        UnregisteredKeyMapping.create("customhud_toggle"));
             else
                 toggle.lines.add(debugLine);
 
@@ -792,8 +793,8 @@ public class VariableParser {
             Toggle toggle = profile.toggles.get(" " + name); //Space indicates key variant
             if (toggle == null)
                 toggle = new Toggle(name, true, debugLine, true,
-                        new KeyMapping("customhud_key_toggle_" + randomUUID(), InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT),
-                        new KeyMapping("customhud_key_toggle_" + randomUUID(), key.getType(), key.getValue(), CustomHud.TOGGLES_KB_CAT));
+                        UnregisteredKeyMapping.create("customhud_toggle_modifier"),
+                        UnregisteredKeyMapping.create("customhud_toggle", key));
             else
                 toggle.lines.add(debugLine);
 

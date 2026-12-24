@@ -8,7 +8,7 @@ import com.minenash.customhud.conditionals.ExpressionParser;
 import com.minenash.customhud.conditionals.Operation;
 import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.errors.Errors;
-import com.mojang.blaze3d.platform.InputConstants;
+import com.minenash.customhud.util.UnregisteredKeyMapping;
 import net.minecraft.client.KeyMapping;
 
 import java.io.IOException;
@@ -70,7 +70,7 @@ public class Profile {
         Profile p = new Profile();
         p.name = name;
         p.updatedDateTime = LocalDateTime.now();
-        p.keyBinding = new KeyMapping("custom_hud." + name, InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
+        p.keyBinding = UnregisteredKeyMapping.create("custom_hud." + name);
         return p;
     }
 
@@ -93,7 +93,6 @@ public class Profile {
             CustomHud.LOGGER.warn("");
         }
 
-        profile.keyBinding = new KeyMapping("custom_hud." + profileName, InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
         return profile;
     }
 
@@ -116,8 +115,7 @@ public class Profile {
             return create(profileName);
         }
 
-        Profile profile = new Profile();
-        profile.name = profileName;
+        Profile profile = create(profileName);
         profile.updatedDateTime = LocalDateTime.ofInstant(dateTime.toInstant(), ZoneId.systemDefault());
 
         Section section = null;

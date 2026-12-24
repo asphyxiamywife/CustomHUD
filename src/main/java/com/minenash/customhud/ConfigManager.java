@@ -3,7 +3,10 @@ package com.minenash.customhud;
 import com.google.gson.*;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.data.Toggle;
+import com.minenash.customhud.util.UnregisteredKeyMapping;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,10 +16,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.client.KeyMapping;
 
 public class ConfigManager {
 
@@ -164,7 +166,7 @@ public class ConfigManager {
             Profile p = profiles.get(name);
             if (p != null && !order.contains(p)) {
                 String keyTranslation = obj.get("key").getAsString();
-                p.keyBinding.setKey(InputConstants.getKey(keyTranslation));
+                setKey(p.keyBinding, keyTranslation);
                 p.cycle = obj.get("cycle").getAsBoolean();
                 order.add(p);
             }
@@ -190,18 +192,43 @@ public class ConfigManager {
                 String keyTranslation = obj.get("key").getAsString();
                 String modifierTranslation = obj.has("modifier") ? obj.get("modifier").getAsString() : null;
 
-                if (p.toggles.containsKey(name))
-                    p.toggles.get(name).key.setKey(InputConstants.getKey(keyTranslation));
-                else {
-                    KeyMapping key = new KeyMapping("customhud_toggle_" + UUID.randomUUID(), InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
-                    key.setKey(InputConstants.getKey(keyTranslation));
-                    KeyMapping modifier = new KeyMapping("customhud_toggle_" + UUID.randomUUID(), InputConstants.UNKNOWN.getValue(), CustomHud.TOGGLES_KB_CAT);
-                    if (modifierTranslation != null)
-                        modifier.setKey(InputConstants.getKey(modifierTranslation));
-                    p.toggles.put(name, new Toggle(name, false, -1, false, modifier, key));
+                Toggle toggle = p.toggles.get(name);
+                if (toggle == null)
+                    toggle = findUnboundToggleByDisplayName(p, name);
+                if (toggle == null) {
+                    toggle = new Toggle(name.replace('_', ' '), false, -1, false,
+                            UnregisteredKeyMapping.create("customhud_toggle_modifier"),
+                            UnregisteredKeyMapping.create("customhud_toggle"));
+                    p.toggles.put(name, toggle);
                 }
+                if (modifierTranslation != null && !setKey(toggle.modifier, modifierTranslation))
+                    toggle.key.setKey(InputConstants.UNKNOWN);
+                else
+                    setKey(toggle.key, keyTranslation);
             }
         }
+    }
+
+    private static boolean setKey(KeyMapping mapping, String translation) {
+        try {
+            InputConstants.Key key = InputConstants.getKey(translation);
+            if (key.getType() == InputConstants.Type.KEYBOARD)
+                Objects.checkIndex(key.getValue(), SDLScancode.SDL_SCANCODE_COUNT);
+            mapping.setKey(key);
+            return true;
+        }
+        catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+            CustomHud.LOGGER.warn("[CustomHud] Unknown key '{}' in the config, leaving it unbound", translation);
+            mapping.setKey(InputConstants.UNKNOWN);
+            return false;
+        }
+    }
+
+    private static Toggle findUnboundToggleByDisplayName(Profile profile, String displayName) {
+        for (Toggle toggle : profile.toggles.values())
+            if (!toggle.direct && toggle.key.isUnbound() && toggle.name.equals(displayName))
+                return toggle;
+        return null;
     }
 
     public static void save() {
@@ -233,12 +260,13 @@ public class ConfigManager {
 
         JsonArray toggleBinds = new JsonArray();
         for (Profile profile : ProfileManager.getProfiles()) {
-            for (Toggle toggle : profile.toggles.values()) {
+            for (var entry : profile.toggles.entrySet()) {
+                Toggle toggle = entry.getValue();
                 if (toggle.direct || toggle.key.isUnbound())
                     continue;
                 JsonObject obj = new JsonObject();
                 obj.addProperty("profile", profile.name);
-                obj.addProperty("name", toggle.name);
+                obj.addProperty("name", entry.getKey());
                 obj.addProperty("key", toggle.key.saveString());
                 obj.addProperty("modifier", toggle.modifier.saveString());
                 obj.addProperty("value", toggle.value);
