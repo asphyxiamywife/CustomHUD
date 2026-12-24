@@ -231,7 +231,7 @@ public class AttributeHelpers {
 
     public static List<?> bossbars(boolean all) {
         if (CLIENT.getSingleplayerServer() == null)
-            return Arrays.asList(((BossHealthOverlayAccessor) CLIENT.gui.hud.getBossOverlay()).getEvents().entrySet().toArray());
+            return Arrays.asList(((BossHealthOverlayAccessor) CLIENT.gui.hud.getBossOverlay()).getEvents().values().toArray());
 
         List<BossEvent> serverBossbars = new ArrayList<>();
         serverBossbars.addAll(CLIENT.getSingleplayerServer().getCustomBossEvents().events.values());
@@ -251,7 +251,7 @@ public class AttributeHelpers {
             if (client)
                 return ((BossHealthOverlayAccessor) CLIENT.gui.hud.getBossOverlay()).getEvents().get(uuid);
             for (BossEvent bar : CLIENT.getSingleplayerServer().getCustomBossEvents().events.values())
-                if (bar.getId() == uuid)
+                if (bar.getId().equals(uuid))
                     return bar;
             BossEvent bb = ComplexData.bossbars.get(uuid);
             if (bb != null)

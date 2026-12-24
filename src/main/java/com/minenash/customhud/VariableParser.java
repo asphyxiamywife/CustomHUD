@@ -101,6 +101,7 @@ public class VariableParser {
         return slot == null ? id : Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/container/slot/" + slot + ".png");
     }
     private static final Pattern ITEM_VARIABLE_PATTERN = Pattern.compile("([\\w.-]*)(?::?([\\w.: /|-]*))?.*");
+    private static final Pattern NAMESPACED_METHOD_PATTERN = Pattern.compile("([^ :]+):(.*)");
     private static final Pattern SPACE_STR_PATTERN = Pattern.compile("\"(.*)\"");
     private static final Pattern IS_LIST_PATTERN = Pattern.compile("([\\w\\s:-]+),\\s*\".*");
     private static final Pattern VELOCITY_PATTERN = Pattern.compile("(_[xyz]{1,3})?(_kph|_mph)?");
@@ -1754,9 +1755,11 @@ public class VariableParser {
             return attrElement(part, ENTITY_ATTR_READER, true, (attr) -> () -> getEntityAttr(CLIENT.player, attr),
                     ATTRIBUTE, ErrorType.UNKNOWN_ATTRIBUTE, ErrorType.UNKNOWN_ATTRIBUTE_METHOD, profile, debugLine, enabled, original);
 
-        if (part.startsWith("target_entity_attribute:") || part.startsWith("target_entity_attr:") || part.startsWith("tea:"))
+        if (part.startsWith("target_entity_attribute:") || part.startsWith("target_entity_attr:") || part.startsWith("tea:")) {
+            enabled.targetEntity = true;
             return attrElement(part, ENTITY_ATTR_READER, true, (attr) -> () -> getEntityAttr(ComplexData.targetEntity, attr),
                     ATTRIBUTE, ErrorType.UNKNOWN_ATTRIBUTE, ErrorType.UNKNOWN_ATTRIBUTE_METHOD, profile, debugLine, enabled, original);
+        }
 
         if (part.startsWith("hooked_entity_attribute:") || part.startsWith("hooked_entity_attr:") || part.startsWith("hea:"))
             return attrElement(part, ENTITY_ATTR_READER, true,
@@ -1830,6 +1833,12 @@ public class VariableParser {
     public static <T> HudElement attrElement(String part, Function<String,T> reader, boolean tryWithNamespace, Function<T,Supplier<?>> supplier,
                                               Attributer attributer, ErrorType unknownX, ErrorType unknownAttribute,
                                               Profile profile, int debugLine, ComplexData.Enabled enabled, String original) {
+        return attrElement(part, reader, tryWithNamespace, supplier, attributer, unknownX, unknownAttribute, profile, debugLine, enabled, original, null);
+    }
+
+    public static <T> HudElement attrElement(String part, Function<String,T> reader, boolean tryWithNamespace, Function<T,Supplier<?>> supplier,
+                                              Attributer attributer, ErrorType unknownX, ErrorType unknownAttribute,
+                                              Profile profile, int debugLine, ComplexData.Enabled enabled, String original, Flags outerFlags) {
         part = part.substring(part.indexOf(':')+1);
         Matcher m = ITEM_VARIABLE_PATTERN.matcher(part);
 
@@ -1847,40 +1856,30 @@ public class VariableParser {
 
         String src = m.group(1) == null ? "" : m.group(1);
         String method = m.group(2) == null ? "" : m.group(2);
-        String oMethod = method;
-        int dotIndex = method.lastIndexOf('.');
-        if (dotIndex != -1 && dotIndex > method.lastIndexOf(":"))
-            method = method.substring(0, dotIndex);
-
-        String src2 = src;
-        T value = reader.apply(src);
-        if (value == null && tryWithNamespace) {
-            int collinIndex = method.indexOf(":");
-            if (collinIndex != -1) {
-                src2 += ":" + method.substring(0,collinIndex);
-                value = reader.apply(src2);
-                method = method.substring(collinIndex+1);
-            }
+        Matcher namespaced = NAMESPACED_METHOD_PATTERN.matcher(method);
+        if (tryWithNamespace && namespaced.matches()) {
+            src += ":" + namespaced.group(1);
+            method = namespaced.group(2);
         }
+
+        T value = reader.apply(src);
         if (value == null) {
-            String s = src.equals(src2) ? src : src + "§f or §e" + src2;
-            Errors.addError(profile.name, debugLine, original, unknownX, s);
+            Errors.addError(profile.name, debugLine, original, unknownX, src);
             return new IgnoreErrorElement();
         }
 
-        String[] flagParts = oMethod.split(" ");
-        Flags flags = Flags.parse(profile.name, debugLine, flagParts);
+        String[] flagParts = method.split(" ");
+        Flags flags = outerFlags == null ? Flags.parse(profile.name, debugLine, flagParts) : outerFlags;
         ParseContext context = new ParseContext(profile, debugLine, enabled, null);
         HudElement element = attributer.get(null, supplier.apply(value), flagParts[0], flags, context);
 
         if (element == null) {
-            Errors.addError(profile.name, debugLine, original, unknownAttribute, method);
+            Errors.addError(profile.name, debugLine, original, unknownAttribute, flagParts[0]);
             return new IgnoreErrorElement();
         }
-        if ( !(element instanceof CreateListElement) )
-            return Flags.wrap(element, flags);
-        return element;
-
+        if (outerFlags != null || element instanceof CreateListElement)
+            return element;
+        return Flags.wrap(element, flags);
     }
 
 }
