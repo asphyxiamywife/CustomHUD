@@ -2,11 +2,9 @@ package com.minenash.customhud.HudElements.supplier;
 
 import com.minenash.customhud.complex.ComplexData;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
-import com.minenash.customhud.HudElements.SettingsElement;
 import com.minenash.customhud.mixin.accessors.GameOptionsAccessor;
 import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -79,29 +77,9 @@ public class SpecialSupplierElement implements HudElement {
                                                       () -> client.player.getOffhandItem().getHoverName().getString().length(),
                                                       () -> !client.player.getOffhandItem().isEmpty());
 
-    public static final Entry GRAPHICS_MODE = of(() -> {
-        if (!SettingsElement.initialized)
-            return "fancy";
-        var opt = SettingsElement.simpleOptions.get("graphicsmode");
-        if (opt == null)
-            return "fancy";
-        var value = opt.get();
-        return value instanceof GraphicsPreset ? value.toString().toLowerCase() : "fancy";
-    },
-            () -> {
-                if (!SettingsElement.initialized)
-                    return 1;
-                var opt = SettingsElement.simpleOptions.get("graphicsmode");
-                if (opt == null)
-                    return 1;
-                var value = opt.get();
-                if (value instanceof GraphicsPreset) {
-                    return ((GraphicsPreset) value) == GraphicsPreset.FAST ? 0
-                            : (((GraphicsPreset) value) == GraphicsPreset.FANCY ? 1 : 2);
-                }
-                return 1;
-            },
-            () -> true);
+    public static final Entry GRAPHICS_MODE = of( () -> client.options.graphicsPreset().get().getSerializedName(),
+                                                  () -> client.options.graphicsPreset().get().ordinal(),
+                                                  () -> true);
 
     public static final Entry CLOUDS = of(
             () -> {
