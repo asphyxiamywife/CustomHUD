@@ -11,8 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.JukeboxSong;
@@ -99,36 +101,28 @@ public class MusicAndRecordTracker {
         record.name = jbs.description();
         record.length = jbs.lengthInTicks();
 
+        ItemStack disc = ItemStack.EMPTY;
         if (client.getSingleplayerServer() != null && client.level != null) {
             BlockEntity state = client.getSingleplayerServer().getLevel(client.level.dimension()).getChunkAt(jukeboxPos).getBlockEntity(jukeboxPos, LevelChunk.EntityCreationType.IMMEDIATE);
-            record.icon = state instanceof JukeboxBlockEntity jbe ? jbe.getTheItem() : ItemStack.EMPTY;
+            if (state instanceof JukeboxBlockEntity jbe)
+                disc = jbe.getTheItem();
         }
-        if (record.icon == ItemStack.EMPTY) {
-            record.icon = new ItemStack(switch (record.id.toString()) {
-                case "minecraft:13" -> Items.MUSIC_DISC_13;
-                case "minecraft:cat" -> Items.MUSIC_DISC_CAT;
-                case "minecraft:blocks" -> Items.MUSIC_DISC_BLOCKS;
-                case "minecraft:chirp" -> Items.MUSIC_DISC_CHIRP;
-                case "minecraft:far" -> Items.MUSIC_DISC_FAR;
-                case "minecraft:mall" -> Items.MUSIC_DISC_MALL;
-                case "minecraft:mellohi" -> Items.MUSIC_DISC_MELLOHI;
-                case "minecraft:stal" -> Items.MUSIC_DISC_STAL;
-                case "minecraft:strad" -> Items.MUSIC_DISC_STRAD;
-                case "minecraft:ward" -> Items.MUSIC_DISC_WARD;
-                case "minecraft:11" -> Items.MUSIC_DISC_11;
-                case "minecraft:wait" -> Items.MUSIC_DISC_WAIT;
-                case "minecraft:pigstep" -> Items.MUSIC_DISC_PIGSTEP;
-                case "minecraft:otherside" -> Items.MUSIC_DISC_OTHERSIDE;
-                case "minecraft:5" -> Items.MUSIC_DISC_5;
-                case "minecraft:relic" -> Items.MUSIC_DISC_RELIC;
-                case "minecraft:precipice" -> Items.MUSIC_DISC_PRECIPICE;
-                case "minecraft:creator" -> Items.MUSIC_DISC_CREATOR;
-                case "minecraft:creator_music_box" -> Items.MUSIC_DISC_CREATOR_MUSIC_BOX;
-                default -> Items.AIR;
-            });
-        }
+        if (disc.isEmpty())
+            disc = findDisc(song);
+        if (!disc.isEmpty())
+            record.icon = disc;
 
         records.add(record);
+    }
+
+    private static ItemStack findDisc(Holder<JukeboxSong> song) {
+        var key = song.unwrapKey();
+        if (key.isEmpty())
+            return ItemStack.EMPTY;
+        return BuiltInRegistries.ITEM.stream()
+                .map(Item::getDefaultInstance)
+                .filter(stack -> JukeboxSong.fromStack(stack).flatMap(Holder::unwrapKey).equals(key))
+                .findFirst().orElse(ItemStack.EMPTY);
     }
 
 }

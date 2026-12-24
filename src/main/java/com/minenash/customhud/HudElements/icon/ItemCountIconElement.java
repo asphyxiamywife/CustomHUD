@@ -60,7 +60,7 @@ public class ItemCountIconElement extends IconElement {
             String string = String.valueOf(stack.getCount());
             string = numSize == 0 ? string : numSize == 1 ? Flags.subNums(string) : Flags.supNums(string);
             matrices.translate(0.0F, 0.0F);
-            context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 16777215, true);
+            context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 0xFFFFFFFF, true);
 
         }
         finally {
