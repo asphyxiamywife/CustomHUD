@@ -793,7 +793,7 @@ public class VariableParser {
             if (toggle == null)
                 toggle = new Toggle(name, true, debugLine, true,
                         new KeyMapping("customhud_key_toggle_" + randomUUID(), GLFW.GLFW_KEY_UNKNOWN, CustomHud.TOGGLES_KB_CAT),
-                        new KeyMapping("customhud_key_toggle_" + randomUUID(), key.getValue(), CustomHud.TOGGLES_KB_CAT));
+                        new KeyMapping("customhud_key_toggle_" + randomUUID(), key.getType(), key.getValue(), CustomHud.TOGGLES_KB_CAT));
             else
                 toggle.lines.add(debugLine);
 
