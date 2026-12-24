@@ -1,0 +1,267 @@
+package com.minenash.customhud.test;
+
+import com.minenash.customhud.CustomHud;
+import com.minenash.customhud.ProfileManager;
+import com.minenash.customhud.data.Profile;
+import com.minenash.customhud.errors.Errors;
+import com.minenash.customhud.gui.ErrorsScreen;
+import com.minenash.customhud.gui.NewConfigScreen;
+import com.minenash.customhud.gui.TogglesScreen;
+import com.minenash.customhud.gui.profiles_widget.LineEntry;
+import com.minenash.customhud.gui.profiles_widget.ProfileLineEntry;
+import com.minenash.customhud.gui.profiles_widget.ProfileLinesWidget;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
+import java.util.List;
+
+import static com.minenash.customhud.test.ProfileFixtures.check;
+
+final class ProfileFileChecks {
+    private static final int WATCHER_TIMEOUT = 1200;
+    private static final FileTime SAME_TIME = FileTime.fromMillis(1_700_000_000_000L);
+
+    private ProfileFileChecks() {}
+
+    static void run(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            renamingToTakenName();
+            openingTheListKeepsLongNames();
+        });
+        context.runOnClient(client -> ProfileFixtures.watchProfiles());
+        try {
+            deletedBeforeBeingNoticed(context);
+            replacedByAnotherFile(context);
+            createdInGame(context);
+            openListFollowsTheFolder(context);
+            openScreensKeepTheirProfile(context);
+        } finally {
+            context.runOnClient(client -> ProfileFixtures.stopWatchingProfiles());
+        }
+    }
+
+    private static void renamingToTakenName() {
+        Profile first = ProfileFixtures.install("Rename first", "{not_a_variable}");
+        Profile second = ProfileFixtures.install("Rename second", "Second");
+        try {
+            var list = new ProfileLinesWidget(new NewConfigScreen(null), 30, 200);
+            ProfileLineEntry line = lineOf(list, first);
+            line.editName.setValue(second.name);
+            list.update();
+            check(first.name.equals("Rename first") && line.editName.getValue().equals(first.name),
+                    "After a failed rename the profile is '" + first.name + "' and shown as '" + line.editName.getValue() + "'");
+            check(Errors.hasErrors(first.name) && !Errors.hasErrors(second.name), "A failed rename moved the errors");
+
+            line.editName.setValue("Rename fourth");
+            list.update();
+            check(Errors.hasErrors(first.name) && !Errors.hasErrors("Rename first"),
+                    "The errors of '" + first.name + "' were not renamed with it");
+            ProfileManager.rename(first, "Rename first");
+            ProfileManager.remove(first, true);
+            check(!exists("Rename first") && exists("Rename second"), "Deleting one profile removed the file of another");
+
+            line = lineOf(list, second);
+            line.editName.setValue("Rename third");
+            list.update();
+            check(second.name.equals("Rename third") && exists("Rename third") && !exists("Rename second"),
+                    "Renaming to a free name did not move the file");
+        } finally {
+            removeAll("Rename ");
+        }
+    }
+
+    private static void openingTheListKeepsLongNames() {
+        String name = "Rename - a name that is longer than thirty-two characters";
+        Profile profile = ProfileFixtures.install(name, "Text");
+        try {
+            new ProfileLinesWidget(new NewConfigScreen(null), 30, 200).update();
+            check(profile.name.equals(name) && exists(name), "Opening the profile list renamed the profile to '" + profile.name + "'");
+        } finally {
+            removeAll("Rename ");
+        }
+    }
+
+    private static void deletedBeforeBeingNoticed(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            ProfileFixtures.writeInstalled("Watched temporary", "Text");
+            delete("Watched temporary");
+            ProfileFixtures.writeInstalled("Watched", "Before");
+            setModified(ProfileFixtures.installedPath("Watched"));
+        });
+        context.waitFor(client -> ProfileManager.find("Watched") != null, WATCHER_TIMEOUT);
+        context.runOnClient(client -> check(ProfileManager.find("Watched temporary") == null && !exists("Watched temporary"),
+                "A deleted profile came back"));
+    }
+
+    private static void replacedByAnotherFile(ClientGameTestContext context) {
+        context.waitTicks(20);
+        Profile before = context.computeOnClient(client -> {
+            replaceFile("Watched", "After {toggle:replaced}");
+            return ProfileManager.find("Watched");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched") != before, WATCHER_TIMEOUT);
+        context.runOnClient(client -> {
+            Profile after = ProfileManager.find("Watched");
+            check(after != null && after.toggles.containsKey("replaced") && after.keyBinding == before.keyBinding,
+                    "Replacing the file did not update the profile");
+            delete("Watched");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched") == null, WATCHER_TIMEOUT);
+    }
+
+    private static void createdInGame(ClientGameTestContext context) {
+        Profile created = context.computeOnClient(client -> ProfileManager.createBlank());
+        context.runOnClient(client -> ProfileFixtures.writeInstalled("Watched last", "Text"));
+        context.waitFor(client -> ProfileManager.find("Watched last") != null, WATCHER_TIMEOUT);
+        context.runOnClient(client -> {
+            check(ProfileManager.find(created.name) == created, "A profile created in game was reloaded without being edited");
+            ProfileManager.rename(created, "Watched renamed");
+            ProfileFixtures.writeInstalled("Watched after renaming", "Text");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched after renaming") != null, WATCHER_TIMEOUT);
+        context.runOnClient(client -> {
+            check(ProfileManager.find("Watched renamed") == created, "A profile renamed in game was reloaded without being edited");
+            replaceFile("Watched renamed", "Edited");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched renamed") != created, WATCHER_TIMEOUT);
+        context.runOnClient(client -> removeAll("Watched "));
+    }
+
+    private static void openListFollowsTheFolder(ClientGameTestContext context) {
+        context.setScreen(() -> new NewConfigScreen(null));
+        try {
+            context.runOnClient(client -> {
+                for (String name : new String[]{"Watched one", "Watched two", "Watched three"})
+                    ProfileFixtures.writeInstalled(name, "Text");
+            });
+            context.waitFor(client -> ProfileManager.find("Watched three") != null, WATCHER_TIMEOUT);
+            context.waitFor(client -> listed(client.gui.screen()).containsAll(List.of("Watched one", "Watched two", "Watched three")));
+            context.runOnClient(client -> {
+                var screen = (NewConfigScreen) client.gui.screen();
+                screen.mode = NewConfigScreen.Mode.REORDER;
+                ProfileLinesWidget list = listOf(screen);
+                list.move(lineOf(list, ProfileManager.find("Watched three")), -100);
+                delete("Watched two");
+            });
+            context.waitFor(client -> ProfileManager.find("Watched two") == null, WATCHER_TIMEOUT);
+            context.runOnClient(client -> {
+                check(!listed(client.gui.screen()).contains("Watched two"), "A deleted profile is still listed");
+                check(listed(client.gui.screen()).getFirst().equals("Watched three"), "Deleting a profile reset the new order to " + listed(client.gui.screen()));
+                listOf(client.gui.screen()).doneMoving();
+                check(ProfileManager.find("Watched two") == null, "Reordering brought a deleted profile back");
+                check(ProfileManager.getProfiles().getFirst().name.equals("Watched three"), "The new order was not applied");
+            });
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> removeAll("Watched "));
+        }
+    }
+
+    private static void openScreensKeepTheirProfile(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            ProfileFixtures.writeInstalled("Watched open", "{toggle:one}");
+            ProfileFixtures.writeInstalled("Watched other", "Text");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched open") != null && ProfileManager.find("Watched other") != null, WATCHER_TIMEOUT);
+        try {
+            for (boolean errors : new boolean[]{false, true}) {
+                Profile open = context.computeOnClient(client -> ProfileManager.find("Watched open"));
+                context.setScreen(() -> errors ? new ErrorsScreen(null, open) : new TogglesScreen(null, open));
+                int size = context.computeOnClient(client -> rows(client.gui.screen()));
+                int widgets = context.computeOnClient(client -> client.gui.screen().renderables.size());
+
+                Profile other = context.computeOnClient(client -> {
+                    ProfileFixtures.writeInstalled("Watched other", "{toggle:one} {toggle:two} {not_a_variable}");
+                    return ProfileManager.find("Watched other");
+                });
+                context.waitFor(client -> ProfileManager.find("Watched other") != other, WATCHER_TIMEOUT);
+                context.runOnClient(client -> {
+                    check(rows(client.gui.screen()) == size, "Editing one profile changed what is shown for another");
+                    ProfileFixtures.writeInstalled("Watched open", "{toggle:one} {toggle:two} {not_a_variable}" + (errors ? " {nor_is_this}" : ""));
+                });
+                context.waitFor(client -> ProfileManager.find("Watched open") != open, WATCHER_TIMEOUT);
+                context.runOnClient(client -> {
+                    check(rows(client.gui.screen()) > size, "Editing the shown profile did not update its screen");
+                    check(client.gui.screen().renderables.size() == widgets,
+                            "Updating the screen changed it from " + widgets + " to " + client.gui.screen().renderables.size() + " widgets");
+                });
+            }
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> removeAll("Watched "));
+        }
+    }
+
+    private static int rows(Screen screen) {
+        for (var child : screen.children())
+            if (child instanceof AbstractSelectionList<?> list)
+                return list.children().size();
+        throw new AssertionError(screen + " has no list");
+    }
+
+    private static ProfileLinesWidget listOf(Screen screen) {
+        for (var child : screen.children())
+            if (child instanceof ProfileLinesWidget list)
+                return list;
+        throw new AssertionError(screen + " has no profile list");
+    }
+
+    private static List<String> listed(Screen screen) {
+        return listOf(screen).children().stream()
+                .filter(ProfileLineEntry.class::isInstance).map(line -> ((ProfileLineEntry) line).profile.name).toList();
+    }
+
+    private static ProfileLineEntry lineOf(ProfileLinesWidget list, Profile profile) {
+        for (LineEntry line : list.children())
+            if (line instanceof ProfileLineEntry entry && entry.profile == profile)
+                return entry;
+        throw new AssertionError(profile.name + " is not in the list");
+    }
+
+    private static boolean exists(String name) {
+        return Files.exists(ProfileFixtures.installedPath(name));
+    }
+
+    private static void replaceFile(String name, String text) {
+        try {
+            Path replacement = Files.writeString(CustomHud.PROFILE_FOLDER.resolve(name + ".tmp"), text);
+            setModified(replacement);
+            Files.move(replacement, ProfileFixtures.installedPath(name), StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void setModified(Path file) {
+        try {
+            Files.setLastModifiedTime(file, SAME_TIME);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void delete(String name) {
+        try {
+            Files.deleteIfExists(ProfileFixtures.installedPath(name));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void removeAll(String prefix) {
+        ProfileManager.getProfiles().removeIf(profile -> profile.name.startsWith(prefix));
+        try (var files = Files.list(CustomHud.PROFILE_FOLDER)) {
+            for (Path file : files.filter(path -> path.getFileName().toString().startsWith(prefix)).toList())
+                Files.delete(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

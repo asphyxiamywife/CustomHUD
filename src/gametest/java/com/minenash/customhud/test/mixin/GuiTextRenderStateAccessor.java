@@ -9,4 +9,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface GuiTextRenderStateAccessor {
     @Accessor("text") FormattedCharSequence customhud$text();
     @Accessor("x") int customhud$x();
+    @Accessor("y") int customhud$y();
 }

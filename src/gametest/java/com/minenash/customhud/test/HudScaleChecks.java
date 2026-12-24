@@ -4,15 +4,18 @@ import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.render.CustomHudRenderer3;
 import com.minenash.customhud.render.HudScale;
+import com.minenash.customhud.test.mixin.GuiTextRenderStateAccessor;
+import com.minenash.customhud.test.mixin.OptionInstanceAccessor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -30,13 +33,14 @@ final class HudScaleChecks {
             ProfileManager.enabled = true;
             for (String theme : List.of("scale:1", "nicescale:2", "nicescale:+1")) {
                 check(profile.baseTheme.parse(true, theme, profile.name, 0), "Invalid theme fixture: " + theme);
+                Set<TextPosition> expected = null;
                 for (int guiScale : new int[]{1, 2, 3, 4}) {
                     window.setGuiScale(guiScale);
-                    Geometry normal = extract(client, profile, true);
-                    Geometry deferred = extract(client, profile, false);
-                    check(!normal.text().isEmpty(), "No text extracted for " + theme);
-                    check(normal.equals(deferred), "Normal/deferred geometry differs: " + theme + ", GUI " + guiScale);
+                    Set<TextPosition> text = textPixels(client, profile);
+                    check(!text.isEmpty(), "No text extracted for " + theme);
+                    check(expected == null || text.equals(expected), theme + " with GUI scale " + guiScale + " moved the text from " + expected + " to " + text);
                     check(window.getGuiScale() == guiScale, "Window scale leaked at GUI " + guiScale);
+                    expected = text;
                 }
             }
 
@@ -52,8 +56,8 @@ final class HudScaleChecks {
             }
             check(window.getGuiScale() == 3 && before.equals(graphics.pose()), "Scale/matrix leaked after exception");
 
-            profile.baseTheme.hudScale = null;
-            check(extract(client, profile, true).equals(extract(client, profile, false)), "No-override geometry differs");
+            relativeHudScale(client);
+            renderedScale(client, null, 3);
         } finally {
             profile.baseTheme.hudScale = savedHudScale;
             profile.baseTheme.parse(true, "scale:1", profile.name, 0);
@@ -63,22 +67,45 @@ final class HudScaleChecks {
         }
     }
 
-    private static Geometry extract(Minecraft client, Profile profile, boolean nested) {
+    private static void relativeHudScale(Minecraft client) {
+        var guiScale = (OptionInstanceAccessor) (Object) client.options.guiScale();
+        int original = client.options.guiScale().get();
+        try {
+            for (int setting : new int[]{3, 0}) {
+                guiScale.customhud$setValueSilently(setting);
+                renderedScale(client, "-1", 2);
+                renderedScale(client, "+1", 4);
+                renderedScale(client, "-9", 1);
+                renderedScale(client, "2", 2);
+            }
+        } finally {
+            guiScale.customhud$setValueSilently(original);
+        }
+    }
+
+    private static void renderedScale(Minecraft client, String hudScale, int expected) {
+        Profile profile = ProfileFixtures.parseText("Relative scale", hudScale == null ? "Text" : "==hudscale:" + hudScale + "==\nText");
+        int[] scale = new int[1];
+        HudScale.extract(new GuiGraphicsExtractor(client, new GuiRenderState(), 0, 0), profile, () -> scale[0] = client.getWindow().getGuiScale());
+        check(scale[0] == expected, "hudscale:" + hudScale + " with GUI scale 3 set to "
+                + client.options.guiScale().get() + " rendered at " + scale[0]);
+    }
+
+    private static Set<TextPosition> textPixels(Minecraft client, Profile profile) {
         var state = new GuiRenderState();
         var graphics = new GuiGraphicsExtractor(client, state, 0, 0);
         var before = new Matrix3x2f(graphics.pose());
-        if (nested)
-            HudScale.extract(graphics, profile, () -> CustomHudRenderer3.extractRenderState(graphics, DeltaTracker.ZERO));
-        else
-            CustomHudRenderer3.extractRenderState(graphics, DeltaTracker.ZERO);
+        HudScale.extract(graphics, profile, () -> CustomHudRenderer3.extractRenderState(graphics, DeltaTracker.ZERO));
         check(before.equals(graphics.pose()), "Extraction leaked its pose");
-        List<TextGeometry> text = new ArrayList<>();
-        List<ScreenRectangle> elements = new ArrayList<>();
-        state.forEachText(value -> text.add(new TextGeometry(new Matrix3x2f(value.pose), value.bounds())));
-        state.forEachElement(value -> elements.add(value.bounds()), GuiRenderState.TraverseRange.ALL);
-        return new Geometry(text, elements);
+        int guiScale = client.getWindow().getGuiScale();
+        Set<TextPosition> text = new HashSet<>();
+        state.forEachText(value -> {
+            var accessor = (GuiTextRenderStateAccessor) (Object) value;
+            Vector2f position = value.pose.transformPosition(accessor.customhud$x(), accessor.customhud$y(), new Vector2f()).mul(guiScale);
+            text.add(new TextPosition(Math.round(position.x), Math.round(position.y), Math.round(value.pose.m00() * guiScale * 100)));
+        });
+        return text;
     }
 
-    private record TextGeometry(Matrix3x2f pose, ScreenRectangle bounds) {}
-    private record Geometry(List<TextGeometry> text, List<ScreenRectangle> elements) {}
+    private record TextPosition(int x, int y, int scalePercent) {}
 }
