@@ -12,8 +12,8 @@ import static com.minenash.customhud.data.DisableElement.LOCATOR;
 
 @Mixin(LocatorBar.class)
 public class LocatorBarMixin {
-    @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    public void customhud$disableXPBar(GuiGraphicsExtractor context, CallbackInfo ci) {
+    @Inject(method = {"extractBackground", "extractRenderState"}, at = @At("HEAD"), cancellable = true)
+    public void customhud$disableLocatorBar(GuiGraphicsExtractor context, CallbackInfo ci) {
         if (CustomHud.isDisabled(LOCATOR))
             ci.cancel();
     }
