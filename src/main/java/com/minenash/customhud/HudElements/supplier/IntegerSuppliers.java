@@ -82,7 +82,7 @@ public class IntegerSuppliers {
     @SuppressWarnings("Convert2MethodRef" )
     public static final Supplier<Number> RENDER_DISTANCE = () -> client.options.getEffectiveRenderDistance();
     public static final Supplier<Number> QUEUED_TASKS = () -> chunkBuilder().getCompileQueueSize();
-    public static final Supplier<Number> UPLOAD_QUEUE = () -> 0;
+    public static final Supplier<Number> UPLOAD_QUEUE = () -> null;
     public static final Supplier<Number> BUFFER_COUNT = () -> chunkBuilder().getFreeBufferCount();
     public static final Supplier<Number> ENTITIES_RENDERED = () -> client.levelExtractor.getRenderedEntityCount();
     public static final Supplier<Number> ENTITIES_LOADED = () -> client.level.getEntityCount();

@@ -8,7 +8,7 @@
 Minecraft {version} ({client_version}/{modded_name}){space:-1}
 {fps} fps T: {{max_fps, "inf", "{max_fps}"}}{{vsync, " vsync"}}{graphics_mode} {{clouds, "{clouds}-clouds "}}B: {biome_blend} GPU: {gpu}%
 {{singleplayer, "Integrated server @ {ms_ticks -p1}/{ms_per_tick -p1} ms{{tick_sprinting, " (sprinting)", tick_stepping, " (frozen - stepping)", tick_frozen, " (frozen)"}}", "''{server_brand}'' server"}}, {tx} tx, {rx} rx
-C: {chunks_rendered}/{chunks_loaded} {{chunks_culling, "(s) "}}D: {render_distance}, pC: {queued_tasks -zf3}, pU: {upload_queue -zf2}, aB: {buffer_count -zf2}
+C: {chunks_rendered}/{chunks_loaded} {{chunks_culling, "(s) "}}D: {render_distance}, pC: {queued_tasks -zf3}, aB: {buffer_count -zf2}
 E: {entities_rendered}/{entities_loaded}, B: 0, SD: {simulation_distance}
 P: {particles}, T: {entities_loaded}
 Chunks[C] W: {ccw1}, {ccw2} E: {cce1},{cce2},{cce3}
