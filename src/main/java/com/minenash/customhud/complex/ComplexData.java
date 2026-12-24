@@ -139,14 +139,14 @@ public class ComplexData {
     public static void update(Profile profile) {
 
         Profiler.get().push("custom_hud_complex_data");
-        if (profile.enabled.serverWorld) {
+        if (profile.enabled.serverWorld || profile.enabled.serverChunk) {
             Profiler.get().push("serverWorld");
             IntegratedServer integratedServer = client.getSingleplayerServer();
             serverWorld = integratedServer != null ? integratedServer.getLevel(client.level.dimension()) : null;
             Profiler.get().pop();
         }
 
-        if (profile.enabled.clientChunk) {
+        if (profile.enabled.clientChunk || profile.enabled.serverChunk) {
             Profiler.get().push("clientChunk");
             ChunkPos newPos = ChunkPos.containing(client.getCameraEntity().blockPosition());
             if (!Objects.equals(ComplexData.pos,newPos)) {
@@ -154,14 +154,15 @@ public class ComplexData {
                 chunkFuture = null;
                 clientChunk = null;
             }
-            if (clientChunk == null)
+            if (isMissing(clientChunk))
                 clientChunk = client.level.getChunk(pos.x(), pos.z());
             Profiler.get().pop();
         }
 
         if (profile.enabled.serverChunk) {
             Profiler.get().push("serverChunk");
-            if (chunkFuture == null) {
+            if (chunkFuture == null || chunkFuture.isDone() && isMissing(chunkFuture.getNow(null))) {
+                chunkFuture = null;
                 if (serverWorld != null)
                     chunkFuture = serverWorld.getChunkSource().getChunkFuture(pos.x(), pos.z(), ChunkStatus.FULL, false).thenApply((either) -> (LevelChunk) either.orElse(null));
 
@@ -388,6 +389,10 @@ public class ComplexData {
         Profiler.get().pop();
     }
 
+    private static boolean isMissing(LevelChunk chunk) {
+        return chunk == null || chunk.isEmpty();
+    }
+
     public static ProfilerTimingWithPath getEntries(ProfileResults profileResult, ResultField timing, String path) {
         List<ProfilerTimingWithPath> entries = new ArrayList<>();
         List<ResultField> timings = profileResult.getTimes(path);
@@ -443,6 +448,8 @@ public class ComplexData {
     }
 
     public static void reset() {
+        pos = null;
+        chunkFuture = null;
         clientChunk = null;
         serverChunk = null;
         serverWorld = null;
