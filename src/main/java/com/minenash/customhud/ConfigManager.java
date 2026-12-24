@@ -217,7 +217,8 @@ public class ConfigManager {
         config.addProperty("configVersion", 3);
         config.addProperty("debugMode", CustomHud.DEBUG_MODE);
         config.addProperty("enabled", ProfileManager.enabled);
-        config.addProperty("activeProfileName", ProfileManager.getActive() == null ? "" : ProfileManager.getActive().name);
+        Profile selected = ProfileManager.getSelected();
+        config.addProperty("activeProfileName", selected == null ? "" : selected.name);
         config.addProperty("latestKnownVersion", UpdateChecker.getLatestKnownVersionAsString());
 
         JsonArray profiles = new JsonArray();
