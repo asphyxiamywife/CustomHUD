@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.interfaces.MultiElement;
 import com.minenash.customhud.HudElements.functional.FunctionalElement;
+import com.minenash.customhud.complex.ListManager;
 import com.minenash.customhud.conditionals.Operation;
 
 import java.util.ArrayList;
@@ -20,14 +21,16 @@ public class ListElement extends FunctionalElement implements HudElement, MultiE
     private final ListProvider provider;
     private final List<HudElement> main;
     private final List<HudElement> last;
+    private final Operation filter;
     private final boolean multiline;
     private final boolean reverse;
 
-    public ListElement(ListProvider provider, UUID providerID, List<HudElement> format, List<HudElement> separator, boolean multiline, boolean reverse) {
+    public ListElement(ListProvider provider, UUID providerID, List<HudElement> format, List<HudElement> separator, Operation filter, boolean multiline, boolean reverse) {
         this.provider = provider;
         this.providerID = providerID;
         this.popList = new FunctionalElement.PopList(providerID);
         this.advanceList = new FunctionalElement.AdvanceList(providerID);
+        this.filter = filter;
         this.multiline = multiline;
         this.reverse = reverse;
         last = format;
@@ -42,19 +45,16 @@ public class ListElement extends FunctionalElement implements HudElement, MultiE
 
     }
 
-    public static HudElement of(ListProvider provider, UUID providerID, List<HudElement> format, List<HudElement> separator, Operation operation, boolean reverse) {
-        return operation == null ? new ListElement(provider, providerID, format, separator, false, reverse)
-                : new FilteredListElement(provider, providerID, format, separator, operation, false, reverse);
-    }
-
     public List<HudElement> expand() {
         if (main == null)
             return Collections.EMPTY_LIST;
         List<?> values = provider.get();
+        if (reverse)
+            values = values.reversed();
+        if (filter != null)
+            values = filtered(values);
         if (values.isEmpty())
             return Collections.emptyList();
-        if (reverse)
-            Collections.reverse(values);
 
         List<HudElement> expanded = new ArrayList<>();
         expanded.add(new FunctionalElement.PushList(providerID, values));
@@ -66,6 +66,22 @@ public class ListElement extends FunctionalElement implements HudElement, MultiE
 
         expanded.set(expanded.size()-1, popList);
         return expanded;
+    }
+
+    private List<?> filtered(List<?> values) {
+        List<Object> matching = new ArrayList<>(values.size());
+        ListManager.push(providerID, values);
+        try {
+            for (Object value : values) {
+                if (filter.getBooleanValue())
+                    matching.add(value);
+                ListManager.advance(providerID);
+            }
+        }
+        finally {
+            ListManager.pop(providerID);
+        }
+        return matching;
     }
 
     @Override
@@ -119,8 +135,7 @@ public class ListElement extends FunctionalElement implements HudElement, MultiE
         }
 
         public HudElement build() {
-            return filter == null ? new ListElement(provider, providerID, elements, separator, true, reverse)
-                    : new FilteredListElement(provider, providerID, elements, separator, filter, true, reverse);
+            return new ListElement(provider, providerID, elements, separator, filter, true, reverse);
         }
 
     }
