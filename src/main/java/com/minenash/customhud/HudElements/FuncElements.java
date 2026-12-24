@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatFormatter;
 
-import static com.minenash.customhud.CustomHud.CLIENT;
 
 public abstract class FuncElements<T> implements HudElement {
 
@@ -74,7 +73,6 @@ public abstract class FuncElements<T> implements HudElement {
             }
         }
 
-        @Override public int getTextWidth() { return CLIENT.font.width(getText()); }
         @Override public Component getText() { return FuncElements.sanitize(supplier, function, Component.literal("-")); }
     }
 
@@ -158,7 +156,6 @@ public abstract class FuncElements<T> implements HudElement {
         @Override public Number getNumber() { return FuncElements.sanitize(supplier, entry.num, Double.NaN); }
         @Override public boolean getBoolean() { return FuncElements.sanitize(supplier, entry.bool, false); }
 
-        @Override public int getTextWidth() { return CLIENT.font.width(getText()); }
         @Override public Component getText() { return FuncElements.sanitize(supplier, entry.text, Component.literal("-")); }
 
     }

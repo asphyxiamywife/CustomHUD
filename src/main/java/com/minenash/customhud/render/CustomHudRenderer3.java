@@ -18,7 +18,6 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.Profiler;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,9 +26,7 @@ import java.util.UUID;
 public class CustomHudRenderer3 {
 
     private static final Minecraft client = Minecraft.getInstance();
-    private static final Identifier defaultFont = Identifier.fromNamespaceAndPath("minecraft", "default");
 
-    public static FontDescription font;
     public static HudTheme theme;
 
     public static void extractRenderState(GuiGraphicsExtractor context, DeltaTracker tick) {
@@ -61,7 +58,6 @@ public class CustomHudRenderer3 {
                 continue;
 
             theme = profile.baseTheme;
-            font = profile.baseTheme.font;
             BackgroundBuilder bgBuilder = new BackgroundBuilder(section);
             int totalHeight = 0;
 
@@ -89,8 +85,9 @@ public class CustomHudRenderer3 {
                         if (theme.ignoreLeadingSpace && xOffset == 0)
                             str = leftTrim(str);
                         str = formatting.getFormatting() + str;
-                        wipPieces.add(new RenderPiece(str, null, theme.font, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
-                        xOffset += client.font.width(str);
+                        Component text = withFont(Component.literal(str), theme.font);
+                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
+                        xOffset += client.font.width(text);
                         builder.setLength(0);
                     }
                     if (e instanceof FunctionalElement.NewLine) {
@@ -143,8 +140,9 @@ public class CustomHudRenderer3 {
                         formatting = theme.fgColor.copy();
 
                     } else if (e instanceof TextElement te) {
-                        wipPieces.add(new RenderPiece(te.getText(), null, font, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), te.getColor(formatting.getColor()), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
-                        xOffset += te.getTextWidth();
+                        Component text = withFont(te.getText(), theme.font);
+                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), te.getColor(formatting.getColor()), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
+                        xOffset += client.font.width(text);
 
                     } else if (e instanceof MultiElement me) {
                         List<HudElement> expanded = me.expand();
@@ -157,7 +155,7 @@ public class CustomHudRenderer3 {
                     } else if (e instanceof IconElement ie) {
                         if (e instanceof NewTextureIconElement ntie)
                             ntie.calculate();
-                        wipPieces.add(new RenderPiece(ie, ListManager.getValue(ie.getProviderID()), null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, false, theme.fitItemIconsToLine));
+                        wipPieces.add(new RenderPiece(ie, ListManager.getValue(ie.getProviderID()), xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, false, theme.fitItemIconsToLine));
                         xOffset += ie.getTextWidth();
 
                     } else if (e instanceof FunctionalElement.ChangeFormatting cfe) {
@@ -167,22 +165,9 @@ public class CustomHudRenderer3 {
                     } else if (e instanceof FunctionalElement.ChangeTheme cte) {
                         bgBuilder.onThemeChange(cte);
                         theme = cte.theme;
-                        font = cte.theme.font;
 
-                    } else if (e instanceof FunctionalElement.ExitList el) {
-                        for (int j = i + 1; j < elements.size(); j++) {
-                            if (elements.get(j) instanceof FunctionalElement.PopList pl && pl.providerID.equals(el.providerID))
-                                break;
-                            i++;
-                        }
-                    } else if (e instanceof FunctionalElement.ContinueList cl) {
-                        for (int j = i + 1; j < elements.size(); j++) {
-                            if (elements.get(j) instanceof FunctionalElement.AdvanceList pl && pl.providerID.equals(cl.providerID))
-                                break;
-                            if (elements.get(j) instanceof FunctionalElement.PopList pl && pl.providerID.equals(cl.providerID))
-                                break;
-                            i++;
-                        }
+                    } else if (e instanceof FunctionalElement.ExitList exit) {
+                        i = exit.skipToEnd(elements, i + 1) - 1;
                     }
 
                 }
@@ -228,18 +213,13 @@ public class CustomHudRenderer3 {
         Profiler.get().push("rendering");
 
         for (RenderPiece piece : pieces) {
-            font = piece.font;
             if (piece.element instanceof IconElement ie )
                 try { ie.extractRenderState(context, piece); }
                 catch (Exception e){
                     CustomHud.LOGGER.catching(e);
                 }
-            else if (piece.element instanceof String value && !value.isEmpty())
-                context.text(client.font, value, piece.x, piece.shiftTextUpOrFitItemIcon ? piece.y-1 : piece.y, piece.color, piece.shadow);
-            else if (piece.element instanceof Component text) {
-                text = text.getStyle().getFont().equals(defaultFont) ? text.copy().setStyle(text.getStyle().withFont(font)) : text;
+            else if (piece.element instanceof Component text)
                 context.text(client.font, text, piece.x, piece.shiftTextUpOrFitItemIcon ? piece.y - 1 : piece.y, piece.color, piece.shadow);
-            }
 
         }
 
@@ -270,7 +250,6 @@ public class CustomHudRenderer3 {
         }
         finally {
         context.pose().popMatrix();
-        font = null;
         theme = null;
         for (var e : profile.listEvents.values())
             e.reset();
@@ -279,6 +258,12 @@ public class CustomHudRenderer3 {
         Profiler.get().pop();
         }
 
+    }
+
+    public static Component withFont(Component text, FontDescription font) {
+        if (font == null || !text.getStyle().getFont().equals(FontDescription.DEFAULT))
+            return text;
+        return text.copy().withStyle(style -> style.withFont(font));
     }
 
     private static String leftTrim(String str) {
