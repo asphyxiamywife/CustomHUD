@@ -1,5 +1,7 @@
 package com.minenash.customhud.complex;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import org.apache.logging.log4j.core.LogEvent;
 
 import java.util.function.Supplier;
@@ -8,7 +10,7 @@ import java.util.regex.Pattern;
 
 public final class ElytraPitchHelperTracker {
 
-    private static final String LOGGER_NAME = "elytrapitchhelper";
+    private static final String MOD_ID = "elytrapitchhelper";
     private static final String NUMBER = "([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))";
     private static final Pattern CYCLE = Pattern.compile(
             "^cycle dy=" + NUMBER + " \\([^)]*\\) dx=" + NUMBER + " \\(" + NUMBER + "/s\\) "
@@ -37,7 +39,12 @@ public final class ElytraPitchHelperTracker {
     private ElytraPitchHelperTracker() {}
 
     public static void initialize() {
+        if (!FabricLoader.getInstance().isModLoaded(MOD_ID))
+            return;
+
+        Log4jRecordListener.initialize();
         Log4jRecordListener.register(ElytraPitchHelperTracker::onLogRecord);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
     }
 
     public static void reset() {
@@ -57,7 +64,7 @@ public final class ElytraPitchHelperTracker {
     }
 
     private static void onLogRecord(LogEvent event) {
-        if (!LOGGER_NAME.equals(event.getLoggerName()) || event.getMessage() == null)
+        if (!MOD_ID.equals(event.getLoggerName()) || event.getMessage() == null)
             return;
 
         String message = event.getMessage().getFormattedMessage();
