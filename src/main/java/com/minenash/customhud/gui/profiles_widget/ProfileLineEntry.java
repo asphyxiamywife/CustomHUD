@@ -70,12 +70,14 @@ public class ProfileLineEntry extends LineEntry {
                 super.insertText(input);
             }
         };
+        this.editName.setMaxLength(MAX_NAME_LENGTH);
         this.editName.setValue(profile.name);
         this.editName.setTooltip(Tooltip.create(Component.literal("Click to edit name")));
         this.editName.setCanLoseFocus(true);
         this.editName.setResponder((n) -> widget.screen.editing = this);
     }
 
+    private static final int MAX_NAME_LENGTH = 255 - ".txt".length();
     private static final List<Character> invalidCharacters = List.of('\\', '/', ':', '*', '?', '"', '<', '>', '|');
 
     public void update() {
@@ -87,9 +89,15 @@ public class ProfileLineEntry extends LineEntry {
                     .append(" <").withStyle(ChatFormatting.YELLOW));
 
         editName.setFocused(false);
-        if (!editName.getValue().equals(profile.name)) {
-            ProfileManager.rename(profile, editName.getValue());
-        }
+        applyEditedName();
+    }
+
+    private void applyEditedName() {
+        if (editName.getValue().equals(profile.name))
+            return;
+        ProfileManager.rename(profile, editName.getValue());
+        editName.setValue(profile.name);
+        displayName = profile.name;
     }
 
     @Override
@@ -107,10 +115,7 @@ public class ProfileLineEntry extends LineEntry {
         if (editName.isHovered() || editName.isFocused() || editName.isMouseOver(mX, mY))
             editName.extractRenderState(context);
         else {
-            if (!editName.getValue().equals(profile.name)) {
-                ProfileManager.rename(profile, editName.getValue());
-                displayName = profile.name;
-            }
+            applyEditedName();
             context.text(CLIENT.font, truncateName(x, eWidth), x + 16 + 20 + 4, y + 4, 0xFFFFFFFF);
         }
 
