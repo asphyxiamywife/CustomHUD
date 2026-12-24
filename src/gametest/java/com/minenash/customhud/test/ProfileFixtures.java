@@ -7,6 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.StandardOpenOption;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -61,6 +62,26 @@ final class ProfileFixtures {
         check(profile != null && !Errors.hasErrors(name), name + ": " + Errors.getErrors(name));
         check(!profile.sections.isEmpty(), name + " has no sections");
         return profile;
+    }
+
+    static Profile parseText(String name, String text) {
+        return parseBytes(name, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    static Profile parseBytes(String name, byte[] content) {
+        try {
+            Path directory = Files.createTempDirectory("customhud-test");
+            Path file = directory.resolve(name + ".txt");
+            try {
+                Files.write(file, content);
+                return Profile.parseProfile(file, name);
+            } finally {
+                Files.deleteIfExists(file);
+                Files.delete(directory);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static void check(boolean condition, String message) {

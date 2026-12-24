@@ -1,0 +1,65 @@
+package com.minenash.customhud.test;
+
+import com.minenash.customhud.ProfileManager;
+import com.minenash.customhud.data.Profile;
+import com.minenash.customhud.data.Toggle;
+import com.minenash.customhud.gui.TogglesScreen;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.KeyMapping;
+
+import static com.minenash.customhud.test.ProfileFixtures.check;
+
+final class ToggleChecks {
+    private ToggleChecks() {}
+
+    static void run(ClientGameTestContext context) {
+        Profile profile = context.computeOnClient(client ->
+                ProfileFixtures.parseText("Toggles", "{toggle:named} {toggle_key:keyboard.j} {toggle_key:mouse.4}"));
+        Toggle named = profile.toggles.get("named");
+        Toggle keyboard = profile.toggles.get(" key.keyboard.j");
+        Toggle mouse = profile.toggles.get(" key.mouse.4");
+        check(named != null && keyboard != null && mouse != null,
+                "Toggle fixtures were not registered: " + profile.toggles.keySet());
+
+        context.setScreen(() -> null);
+        context.runOnClient(client -> {
+            ProfileManager.setActive(profile);
+            ProfileManager.enabled = true;
+            named.key.setKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_K));
+        });
+        try {
+            for (boolean expected : new boolean[]{true, false}) {
+                pressAndExpect(context, "{toggle:named}", named, InputConstants.KEY_K, false, expected);
+                pressAndExpect(context, "{toggle_key:keyboard.j}", keyboard, InputConstants.KEY_J, false, expected);
+                pressAndExpect(context, "{toggle_key:mouse.4}", mouse, InputConstants.MOUSE_BUTTON_4, true, expected);
+            }
+            context.runOnClient(client -> KeyMapping.resetMapping());
+            pressAndExpect(context, "{toggle:named} after remapping", named, InputConstants.KEY_K, false, true);
+
+            context.getInput().pressKey(InputConstants.MOUSE_BUTTON_4);
+            context.waitTicks(3);
+            context.runOnClient(client -> check(mouse.lastPressed != 0 && !mouse.getValue(),
+                    "{toggle_key:mouse.4} reacted to the keyboard key with the same code"));
+
+            context.setScreen(() -> new TogglesScreen(null, profile));
+            context.runOnClient(client -> ((TogglesScreen) client.gui.screen()).selectedKeybind = named.key);
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTick();
+            context.runOnClient(client -> check(named.key.isUnbound(),
+                    "Escape did not clear the toggle key, it is now " + named.key.saveString()));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> ProfileManager.setActive(null));
+        }
+    }
+
+    private static void pressAndExpect(ClientGameTestContext context, String label, Toggle toggle, int code, boolean isMouse, boolean expected) {
+        if (isMouse)
+            context.getInput().pressMouse(code);
+        else
+            context.getInput().pressKey(code);
+        context.waitTicks(3);
+        context.runOnClient(client -> check(toggle.getValue() == expected, label + " is not " + expected + " after its key was pressed"));
+    }
+}

@@ -36,6 +36,7 @@ public final class HudClientTest implements FabricClientGameTest {
                     "experience add @a 3 points",
                     "item replace entity @a armor.chest with minecraft:diamond_chestplate",
                     "item replace entity @a weapon.mainhand with minecraft:diamond_sword",
+                    "item replace entity @a hotbar.1 with minecraft:cobblestone 8",
                     "bossbar add customhud:test \"CustomHUD test boss bar\"",
                     "bossbar set customhud:test players @a",
                     "bossbar set customhud:test value 65",
@@ -70,6 +71,9 @@ public final class HudClientTest implements FabricClientGameTest {
 
             ValueChecks.run(context, world, profiles);
             DebugShortcutChecks.run(context, world, profiles);
+            KeybindChecks.run(context, profiles);
+            ToggleChecks.run(context);
+            ProfileStorageChecks.run(context);
 
             Profile scaled = profiles.get("HUD Test 05 - HUD Scale");
             check(scaled != null, "Missing scaling fixture");
@@ -109,7 +113,7 @@ public final class HudClientTest implements FabricClientGameTest {
             check(profiles.get("HUD Test 03 - None").crosshair == Crosshairs.NONE, "None mode parsed incorrectly");
             ProfileFixtures.report(
                     "PASS: mixin audit; thirteen fixtures and bundled profiles; twelve scale combinations; "
-                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; world/chat/pause screenshots; resource reload");
+                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; keyboard/mouse profile keybinds; toggle keys; profile storage; world/chat/pause screenshots; resource reload");
         });
     }
 }
