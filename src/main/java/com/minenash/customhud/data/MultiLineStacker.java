@@ -103,7 +103,6 @@ public class MultiLineStacker {
     public void startFor(String list, Profile profile, int line, ComplexData.Enabled enabled, String source) {
         List<String> parts = VariableParser.partitionConditional(list);
         list = parts.get(0);
-        boolean reverse = false;
 
         ListProviderSet.Entry provider = VariableParser.getListProvider(list, profile, line, enabled, source, listProviders);
         if (provider != null && provider.provider() == ListProvider.REGUIRES_MODMENU) {
@@ -134,8 +133,6 @@ public class MultiLineStacker {
             if (e instanceof FunctionalElement.CreateListElement cle) {
                 provider = cle.entry;
             }
-            reverse = flags.reverseList;
-
         }
 
         listProviders.push(provider);
@@ -153,7 +150,7 @@ public class MultiLineStacker {
             filter.printTree(2);
         }
 
-        stack.push( new ListElement.MultiLineBuilder(provider.provider(), provider.id(), filter, reverse) );
+        stack.push( new ListElement.MultiLineBuilder(provider.provider(), provider.id(), filter, provider.reverse()) );
     }
 
     public void forSeparator(Profile profile, int line, String source) {

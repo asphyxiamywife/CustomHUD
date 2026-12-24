@@ -1466,9 +1466,9 @@ public class VariableParser {
 
         }
 
-        return ListElement.of(provider.provider(), provider.id(),
+        return new ListElement(provider.provider(), provider.id(),
                 addElements(format, profile, debugLine, enabled, false, listProviders),
-                addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, provider.reverse());
+                addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, false, provider.reverse());
     }
 
     public static ListProviderSet.Entry getListProvider(String variable, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
@@ -1722,9 +1722,9 @@ public class VariableParser {
 
 
 
-        return ListElement.of(provider.provider(), provider.id(),
+        return new ListElement(provider.provider(), provider.id(),
                 addElements(format, profile, debugLine, enabled, false, listProviders),
-                addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, provider.reverse());
+                addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, false, provider.reverse());
 
     }
 
