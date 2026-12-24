@@ -65,6 +65,10 @@ public class IntegerSuppliers {
         return Double.NaN;
     }
 
+    public static int toTwelveHour(int hour) {
+        return hour % 12 == 0 ? 12 : hour % 12;
+    }
+
     public static final Supplier<Number> PROFILE_ERRORS = () -> ProfileManager.getActive() == null ? 0 : Errors.getErrors(ProfileManager.getActive().name).size();
 
     public static final Supplier<Number> FPS = client::getFps;
@@ -234,10 +238,7 @@ public class IntegerSuppliers {
     public static final Supplier<Number> LCPS = () -> ComplexData.clicksPerSeconds[0];
     public static final Supplier<Number> RCPS = () -> ComplexData.clicksPerSeconds[1];
 
-    public static final Supplier<Number> TIME_HOUR_12 = () -> {
-        int hour = ComplexData.timeOfDay / 1000 % 12;
-        return hour == 0 ? 12 : hour;
-    };
+    public static final Supplier<Number> TIME_HOUR_12 = () -> toTwelveHour(ComplexData.timeOfDay / 1000);
 
     public static final Supplier<Number> UNIX_TIME = System::currentTimeMillis;
     public static final Supplier<Number> REAL_YEAR = () -> LocalDate.now().getYear();
@@ -247,10 +248,7 @@ public class IntegerSuppliers {
     public static final Supplier<Number> REAL_DAY_OF_YEAR = () -> LocalDate.now().getDayOfYear();
 
     public static final Supplier<Number> REAL_HOUR_24 = () -> LocalTime.now().getHour();
-    public static final Supplier<Number> REAL_HOUR_12 = () -> {
-        int hour = LocalTime.now().getHour();
-        return hour == 0 ? 12 : hour;
-    };
+    public static final Supplier<Number> REAL_HOUR_12 = () -> toTwelveHour(LocalTime.now().getHour());
     public static final Supplier<Number> REAL_MINUTE = () -> LocalTime.now().getMinute();
     public static final Supplier<Number> REAL_SECOND = () -> LocalTime.now().getSecond();
     public static final Supplier<Number> REAL_MICROSECOND = () -> LocalTime.now().get(MICRO_OF_SECOND);

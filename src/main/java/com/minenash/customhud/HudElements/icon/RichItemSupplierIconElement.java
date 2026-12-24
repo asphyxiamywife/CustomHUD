@@ -92,7 +92,7 @@ public class RichItemSupplierIconElement extends IconElement {
             if (showCount && count != 1) {
                 String string = String.valueOf(count);
                 string = numSize == 0 ? string : numSize == 1 ? Flags.subNums(string) : Flags.supNums(string);
-                context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 16777215, true);
+                context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 0xFFFFFFFF, true);
             }
 
             if (showDur && stack.isBarVisible()) {
