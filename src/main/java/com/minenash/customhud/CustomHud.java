@@ -167,7 +167,7 @@ public class CustomHud implements ModInitializer {
 		Profile activeProfile = ProfileManager.getActive();
 		if (activeProfile != null) {
 			for (Toggle t : activeProfile.toggles.values()) {
-				boolean wasPressed = t.key.consumeClick();
+				boolean wasPressed = t.consumePress();
 				if (isKeybindPressed(t.modifier) && wasPressed)
 					t.toggle();
 			}
