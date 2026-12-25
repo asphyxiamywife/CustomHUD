@@ -342,6 +342,8 @@ final class AttributeChecks {
     private static void bossBars() {
         var boss = (BossEvent) AttributeHelpers.bossbars(false).getFirst();
         check(AttributeHelpers.getBossBar(boss.getId().toString()) == boss, "The boss bar was not found by its UUID");
+        check(AttributeHelpers.getBossBar(BOSS) == boss, "The boss bar was not found by its name");
+        expect("all_bossbars, \"{b:id}\"", "customhud:test");
         String list = "bossbars, \"{b:name} {b:value -p2} {b:color}\"";
         expect(list, BOSS + " 0.65 White");
         MultiplayerProbe.run(() -> expect(list, BOSS + " 0.65 White"));

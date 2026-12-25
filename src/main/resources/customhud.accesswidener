@@ -11,7 +11,6 @@ accessible	field	com/mojang/blaze3d/audio/Library	streamingChannels	Lcom/mojang/
 accessible	class	com/mojang/blaze3d/audio/Library$ChannelPool
 accessible	field	net/minecraft/client/particle/ParticleEngine	particles	Ljava/util/Map;
 accessible	field	net/minecraft/client/gui/components/BossHealthOverlay	events	Ljava/util/Map;
-accessible	field	net/minecraft/server/bossevents/CustomBossEvents	events	Ljava/util/Map;
 accessible	field	net/minecraft/client/multiplayer/ClientChunkCache	storage	Lnet/minecraft/client/multiplayer/ClientChunkCache$Storage;
 accessible	class	net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible	field	net/minecraft/client/multiplayer/ClientChunkCache$Storage	chunks	Ljava/util/concurrent/atomic/AtomicReferenceArray;
@@ -62,7 +61,6 @@ accessible	field	net/minecraft/client/gui/components/debugchart/ProfilerPieChart
 accessible	class	net/minecraft/client/gui/components/SubtitleOverlay$Subtitle
 accessible	field	net/minecraft/client/gui/components/SubtitleOverlay$Subtitle	playedAt	Ljava/util/List;
 accessible	class	net/minecraft/client/gui/components/SubtitleOverlay$SoundPlayedAt
-accessible	field	net/minecraft/client/gui/components/SubtitleOverlay$SoundPlayedAt	time	J
 accessible	field	net/minecraft/world/item/ItemCooldowns	cooldowns	Ljava/util/Map;
 accessible	field	net/minecraft/world/item/ItemCooldowns	tickCount	I
 accessible	class	net/minecraft/world/item/ItemCooldowns$CooldownInstance

@@ -202,7 +202,7 @@ public class AttributeHelpers {
             return Arrays.asList(CLIENT.gui.getBossOverlay().events.values().toArray());
 
         List<BossEvent> serverBossbars = new ArrayList<>();
-        serverBossbars.addAll(CLIENT.getSingleplayerServer().getCustomBossEvents().events.values());
+        serverBossbars.addAll(CLIENT.getSingleplayerServer().getCustomBossEvents().getEvents());
         serverBossbars.addAll(ComplexData.bossbars.values());
 
         if (all)
@@ -218,7 +218,7 @@ public class AttributeHelpers {
             UUID uuid = UUID.fromString(input);
             if (client)
                 return CLIENT.gui.getBossOverlay().events.get(uuid);
-            for (BossEvent bar : CLIENT.getSingleplayerServer().getCustomBossEvents().events.values())
+            for (BossEvent bar : CLIENT.getSingleplayerServer().getCustomBossEvents().getEvents())
                 if (bar.getId().equals(uuid))
                     return bar;
             BossEvent bb = ComplexData.bossbars.get(uuid);
@@ -236,7 +236,7 @@ public class AttributeHelpers {
             BossEvent bar = CLIENT.getSingleplayerServer().getCustomBossEvents().get(Identifier.tryParse(input));
             if (bar != null)
                 return bar;
-            for (BossEvent bar2 : CLIENT.getSingleplayerServer().getCustomBossEvents().events.values())
+            for (BossEvent bar2 : CLIENT.getSingleplayerServer().getCustomBossEvents().getEvents())
                 if (bar2.getName().getString().equalsIgnoreCase(input))
                     return bar2;
             for (BossEvent bar2 : ComplexData.bossbars.values())
