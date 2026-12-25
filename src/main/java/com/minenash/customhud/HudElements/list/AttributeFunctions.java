@@ -422,12 +422,7 @@ public class AttributeFunctions {
             (bar) -> bar.getOverlay().ordinal(),
             (bar) -> bar.getOverlay().ordinal() != 0
     );
-    public static final Function<BossEvent,Identifier> BOSSBAR_ID = (bar) -> {
-        if (CLIENT.getSingleplayerServer() == null) return null;
-        for (var entry : CLIENT.getSingleplayerServer().getCustomBossEvents().events.entrySet())
-            if (entry.getValue() == bar) return entry.getKey();
-        return null;
-    };
+    public static final Function<BossEvent,Identifier> BOSSBAR_ID = (bar) -> bar instanceof CustomBossEvent cbb ? cbb.customId() : null;
     public static final Function<BossEvent,Boolean> BOSSBAR_IS_VISIBLE = (bar) -> bar instanceof CustomBossEvent cbb ? cbb.isVisible() : null;
 
 
