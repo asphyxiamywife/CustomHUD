@@ -28,21 +28,15 @@ public class SupPlayerHeadIconElement extends IconElement {
         if (playerEntry == null)
             return;
 
-        context.pose().pushMatrix();
-        try {
-            if (!referenceCorner)
-                y -= (10*scale-10)/2;
+        if (!referenceCorner)
+            y -= (10*scale-10)/2;
 
-            Player playerEntity = CLIENT.level.getPlayerByUUID(playerEntry.getProfile().id());
-            boolean flip = playerEntity != null && AvatarRenderer.isPlayerUpsideDown(playerEntity);
-            context.pose().translate(piece.x+((int)scale) + shiftX, y + shiftY);
-            int size = (int)(8*scale);
-            rotate(context.pose(), size, size);
-            PlayerFaceExtractor.extractRenderState(context, playerEntry.getSkin().body().texturePath(), 0, 0, size, playerEntry.showHat(), flip, -1);
-        }
-        finally {
-            context.pose().popMatrix();
-        }
+        Player playerEntity = CLIENT.level.getPlayerByUUID(playerEntry.getProfile().id());
+        boolean flip = playerEntity != null && AvatarRenderer.isPlayerUpsideDown(playerEntity);
+        context.pose().translate(piece.x+((int)scale) + shiftX, y + shiftY);
+        int size = (int)(8*scale);
+        rotate(context.pose(), size, size);
+        PlayerFaceExtractor.extractRenderState(context, playerEntry.getSkin().body().texturePath(), 0, 0, size, playerEntry.showHat(), flip, -1);
     }
 
 }

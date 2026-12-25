@@ -36,19 +36,13 @@ public class BossbarIcon extends IconElement {
             return;
 
         Matrix3x2fStack matrices = context.pose();
-        matrices.pushMatrix();
-        try {
-            matrices.translate(piece.x + shiftX, piece.y + shiftY + 1);
-            if (!referenceCorner)
-                matrices.translate(0, -(5*scale-5)/2);
-            matrices.scale(scale, scale);
-            rotate(matrices, 182, 5);
+        matrices.translate(piece.x + shiftX, piece.y + shiftY + 1);
+        if (!referenceCorner)
+            matrices.translate(0, -(5*scale-5)/2);
+        matrices.scale(scale, scale);
+        rotate(matrices, 182, 5);
 
-            extractBar(context, bossBar, true);
-        }
-        finally {
-            matrices.popMatrix();
-        }
+        extractBar(context, bossBar, true);
     }
 
     public static void extractBar(GuiGraphicsExtractor context, BossEvent bossBar, boolean background) {

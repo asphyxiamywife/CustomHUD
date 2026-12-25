@@ -63,15 +63,9 @@ public class SimpleTextureIconElement extends IconElement {
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         if (width == 0)
             return;
-        context.pose().pushMatrix();
-        try {
-            context.pose().translate(piece.x+shiftX, piece.y+shiftY-yOffset-2);
-            rotate(context.pose(), width, height);
-            context.blit(pipeline, texture, 0, 0, 0, 0, width, height, textureWidth, textureHeight, textureWidth, textureHeight);
-        }
-        finally {
-            context.pose().popMatrix();
-        }
+        context.pose().translate(piece.x+shiftX, piece.y+shiftY-yOffset-2);
+        rotate(context.pose(), width, height);
+        context.blit(pipeline, texture, 0, 0, 0, 0, width, height, textureWidth, textureHeight, textureWidth, textureHeight);
     }
 
 
