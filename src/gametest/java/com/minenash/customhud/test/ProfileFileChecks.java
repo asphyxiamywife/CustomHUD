@@ -36,6 +36,7 @@ final class ProfileFileChecks {
             renamingToTakenName();
             openingTheListKeepsLongNames();
         });
+        reloadingResourcesUpdatesOpenScreens(context);
         context.runOnClient(client -> ProfileFixtures.watchProfiles());
         try {
             deletedBeforeBeingNoticed(context);
@@ -89,6 +90,39 @@ final class ProfileFileChecks {
             check(profile.name.equals(name) && exists(name), "Opening the profile list renamed the profile to '" + profile.name + "'");
         } finally {
             removeAll("Rename ");
+        }
+    }
+
+    private static void reloadingResourcesUpdatesOpenScreens(ClientGameTestContext context) {
+        try {
+            for (boolean errors : new boolean[]{false, true}) {
+                context.setScreen(() -> {
+                    Profile profile = ProfileFixtures.install("Watched reload", "{toggle:one}");
+                    return errors ? new ErrorsScreen(null, profile) : new TogglesScreen(null, profile);
+                });
+                context.runOnClient(client -> {
+                    int size = rows(client.gui.screen());
+                    if (client.gui.screen() instanceof TogglesScreen screen)
+                        screen.selectedKeybind = ProfileManager.find("Watched reload").toggles.get("one").key;
+                    ProfileFixtures.writeInstalled("Watched reload", "{toggle:one} {toggle:two} {not_a_variable} {nor_is_this}");
+                    CustomHud.resourceTriggeredReload();
+                    check(rows(client.gui.screen()) > size, "Reloading resources did not update " + client.gui.screen());
+                    check(!(client.gui.screen() instanceof TogglesScreen screen) || screen.selectedKeybind == null, "A key is still being chosen after its row was replaced");
+                    removeAll("Watched ");
+                });
+            }
+            context.runOnClient(client -> ProfileFixtures.install("Watched reload", "Text"));
+            context.setScreen(() -> new NewConfigScreen(null));
+            context.runOnClient(client -> {
+                var screen = (NewConfigScreen) client.gui.screen();
+                screen.selectedKeybind = ProfileManager.find("Watched reload").keyBinding;
+                CustomHud.resourceTriggeredReload();
+                lineOf(listOf(screen), ProfileManager.find("Watched reload"));
+                check(screen.selectedKeybind == null, "A profile key is still being chosen after its row was replaced");
+            });
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> removeAll("Watched "));
         }
     }
 

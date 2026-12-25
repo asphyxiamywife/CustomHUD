@@ -199,9 +199,22 @@ public class CustomHud implements ModInitializer {
 		boolean anyUpdated = false;
 		for (String fileName : changedFiles)
 			anyUpdated |= updateProfile(fileName);
-		if (anyUpdated && CLIENT.gui.screen() instanceof NewConfigScreen screen)
-			screen.refresh();
+		if (anyUpdated)
+			refreshProfileList();
 		key.reset();
+	}
+
+	private static void refreshProfileList() {
+		if (CLIENT.gui.screen() instanceof NewConfigScreen screen)
+			screen.refresh();
+	}
+
+	private static void replaceProfile(Profile profile) {
+		ProfileManager.replace(profile);
+		if (CLIENT.gui.screen() instanceof ErrorsScreen screen)
+			screen.onProfileReplaced(profile);
+		if (CLIENT.gui.screen() instanceof TogglesScreen screen)
+			screen.onProfileReplaced(profile);
 	}
 
 	private static boolean updateProfile(String fileName) {
@@ -225,13 +238,8 @@ public class CustomHud implements ModInitializer {
 		Profile profile = Profile.parseProfile(path, name);
 		if (existing == null)
 			ProfileManager.add(profile);
-		else {
-			ProfileManager.replace(profile);
-			if (CLIENT.gui.screen() instanceof ErrorsScreen screen)
-				screen.onProfileReplaced(profile);
-			if (CLIENT.gui.screen() instanceof TogglesScreen screen)
-				screen.onProfileReplaced(profile);
-		}
+		else
+			replaceProfile(profile);
 
 		LOGGER.info("Updated Profile {}", name);
 		if (!ignoreFirstToast)
@@ -248,7 +256,7 @@ public class CustomHud implements ModInitializer {
 					String name = path.getFileName().toString();
 					if (name.endsWith(".txt")) {
 						name = name.substring(0, name.length() - 4);
-						ProfileManager.replace(Profile.parseProfile(path, name));
+						replaceProfile(Profile.parseProfile(path, name));
 						if (Errors.hasErrors(name)) {
 							anyHasErrors = true;
 							CustomHud.showToast(name);
@@ -256,6 +264,7 @@ public class CustomHud implements ModInitializer {
 					}
 				}
 			}
+			refreshProfileList();
 			if (!anyHasErrors) {
 				CustomHud.showAllUpdatedToast();
 			}
