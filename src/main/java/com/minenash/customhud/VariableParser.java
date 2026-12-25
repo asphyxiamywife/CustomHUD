@@ -1568,14 +1568,10 @@ public class VariableParser {
 
 
     public static HudElement listElement(ListProviderSet.Entry provider, List<String> parts, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
-        if (parts.size() == 1) {
-            HudElement attribute = Attributers.get0(provider, provider.attribute(), new Flags(), profile, debugLine);
-            if (attribute instanceof CreateListElement)
-                attribute = null;
-            if (attribute == null && !provider.attribute().isEmpty())
-                Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, provider.attribute());
-            return new ListCountElement(provider, attribute);
-        }
+        if (parts.size() == 1)
+            return new ListCountElement(provider, getListAttribute(provider, profile, debugLine, original));
+        if (!provider.attribute().isEmpty())
+            getListAttribute(provider, profile, debugLine, original);
 
         CustomHud.logInDebugMode("SUPPLIER");
         for (String p : parts) {
@@ -1616,6 +1612,15 @@ public class VariableParser {
                 addElements(format, profile, debugLine, enabled, false, listProviders),
                 addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, false, provider.reverse());
 
+    }
+
+    public static HudElement getListAttribute(ListProviderSet.Entry provider, Profile profile, int debugLine, String original) {
+        HudElement attribute = Attributers.get0(provider, provider.attribute(), new Flags(), profile, debugLine);
+        if (attribute instanceof CreateListElement)
+            attribute = null;
+        if (attribute == null && !provider.attribute().isEmpty())
+            Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, provider.attribute());
+        return attribute;
     }
 
 //    private static HudElement getListAttributeSupplierElement(String name, Flags flags, ListProviderSet listProviders) {

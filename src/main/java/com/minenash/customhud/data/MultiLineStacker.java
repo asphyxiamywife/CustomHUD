@@ -143,6 +143,9 @@ public class MultiLineStacker {
             return;
         }
 
+        if (!provider.attribute().isEmpty())
+            VariableParser.getListAttribute(provider, profile, line, source);
+
         Operation filter = null;
         if (parts.size() > 1) {
             filter = ExpressionParser.parseExpression(parts.get(1), source, profile, line, enabled, listProviders, true);
