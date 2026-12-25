@@ -162,7 +162,7 @@ public class Profile {
                         profile.charts = true;
                     }
                     else {
-                        Errors.addError(profileName, i, line, ErrorType.UNKNOWN_CHART, matcher.group(1));
+                        Errors.addError(profileName, i, line, ErrorType.UNKNOWN_CHART, matcher.group(2));
                     }
                     continue;
                 }
