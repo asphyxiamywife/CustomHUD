@@ -43,7 +43,7 @@ public class ModIconElement extends IconElement {
         Mod mod = (Mod) piece.value;
         if (mod == null)
             return;
-        int size = (int)(10 * scale * CLIENT.options.guiScale().get());
+        int size = (int)(10 * scale * CLIENT.getWindow().getGuiScale());
 
         Identifier id = Identifier.fromNamespaceAndPath("custom_hud", size + "___" + mod.getId());
 
