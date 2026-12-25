@@ -58,12 +58,11 @@ public class Attributers {
         default -> null;
     };
 
-    private static Attributer TEAM2;
     public static final Attributer PLAYER = (pid, sup, name, flags, context) -> {
         if (name.startsWith("team:")) {
             String attr = name.substring(5);
             Supplier sup2 = () -> sup.get() instanceof PlayerInfo player ? player.getTeam() : null;
-            return TEAM2.get(pid, sup2, attr, flags, context);
+            return Attributers.TEAM.get(pid, sup2, attr, flags, context);
         }
 
         return switch (name) {
@@ -180,7 +179,6 @@ public class Attributers {
         default -> null;
     };
 
-    public static Attributer ITEM2;
     public static final Attributer ITEM = (pid, sup, name, flags, context) -> {
         if (name.startsWith("enchant:"))
             return VariableParser.attrElement(name, src -> src, true,
@@ -227,12 +225,11 @@ public class Attributers {
             case "can_destroy" -> new CreateListElement(sup, ITEM_CAN_DESTROY, ITEM_CAN_X, flags);
             case "can_place_on" -> new CreateListElement(sup, ITEM_CAN_PLAY_ON, ITEM_CAN_X, flags);
             case "tags" -> new CreateListElement(sup, ITEM_TAGS, TAG, flags);
-            case "items" -> new CreateListElement(sup, ITEM_ITEMS, ITEM2, flags);
-            case "items_compact" -> new CreateListElement(sup, ITEM_ITEMS_COMPACT, ITEM2, flags);
+            case "items" -> new CreateListElement(sup, ITEM_ITEMS, Attributers.ITEM, flags);
+            case "items_compact" -> new CreateListElement(sup, ITEM_ITEMS_COMPACT, Attributers.ITEM, flags);
             default -> null;
         };
     };
-    static { ITEM2 = ITEM; }
 
     public static final Attributer ATTRIBUTE_MODIFIER = (pid, sup, name, flags, context) -> switch (name) {
         case "", "name", "id" -> new Id(sup,ATTRIBUTE_MODIFIER_ID, flags);
@@ -268,7 +265,6 @@ public class Attributers {
         case "online_players", "players" -> new CreateListElement(sup, TEAM_PLAYERS, PLAYER, flags);
         default -> null;
     };
-    static { TEAM2 = TEAM; }
 
     public static final Attributer SCOREBOARD_OBJECTIVE_SCORE = (pid, sup, name, flags, context) -> switch (name) {
         case "", "name", "holder" -> new Str(sup, OBJECTIVE_SCORE_HOLDER_OWNER);
@@ -317,18 +313,15 @@ public class Attributers {
         default -> null;
     };
 
-    public static Attributer PROFILER_TIMING2;
     public static final Attributer PROFILER_TIMING = (pid, sup, name, flags, context) -> switch (name) {
         case "name" -> new Str(sup, TIMING_NAME);
         case "path" -> new Str(sup, TIMING_PATH);
         case "", "per_of_parent", "percent_of_parent" -> new Num(sup, TIMING_PER_OF_PARENT, flags);
         case "per_of_total", "percent_of_total" -> new Num(sup, TIMING_PER_OF_TOTAL, flags);
         case "color" -> new Num(sup, TIMING_COLOR, flags);
-        case "entries" -> new CreateListElement(sup, TIMINGS_SUB_ENTRIES, PROFILER_TIMING2, flags);
+        case "entries" -> new CreateListElement(sup, TIMINGS_SUB_ENTRIES, Attributers.PROFILER_TIMING, flags);
         default -> null;
     };
-    static {
-        PROFILER_TIMING2 = PROFILER_TIMING;}
 
     public static final Attributer MOD_AUTHOR = (pid, sup, name, flags, context) -> name.isEmpty() || name.equals("author") ? new Str(sup, DIRECT) : null;
     public static final Attributer MOD_CONTRIBUTOR = (pid, sup, name, flags, context) -> switch (name) {
@@ -351,12 +344,11 @@ public class Attributers {
         default -> null;
     };
 
-    private static Attributer MOD2;
     public static final Attributer MOD = (pid, sup, name, flags, context) -> {
         if (name.startsWith("parent:")) {
             String attr = name.substring(7);
             Supplier sup2 = () -> sup.get() instanceof Mod mod ? getParent(mod) : null;
-            return MOD2.get(pid, sup2, attr, flags, context);
+            return Attributers.MOD.get(pid, sup2, attr, flags, context);
         }
         return switch (name) {
             case "", "name" -> new Str(sup, MOD_NAME);
@@ -379,14 +371,13 @@ public class Attributers {
             case "credits" -> new CreateListElement(sup, MOD_CREDITS, MOD_CREDIT, flags);
             case "licenses" -> new CreateListElement(sup, MOD_LICENSES, MOD_LICENSE, flags);
 
-            case "parent" -> new CreateListElement(sup, MOD_PARENTS, MOD2, flags);
-            case "children" -> new CreateListElement(sup, MOD_CHILDREN, MOD2, flags);
+            case "parent" -> new CreateListElement(sup, MOD_PARENTS, Attributers.MOD, flags);
+            case "children" -> new CreateListElement(sup, MOD_CHILDREN, Attributers.MOD, flags);
 
             case "icon" -> new ModIconElement(pid, sup, flags);
             default -> null;
         };
     };
-    static { MOD2 = MOD; }
 
     public static final Attributer PACK = (pid, sup, name, flags, context) -> switch (name) {
         case "","name" -> new Tex(sup, PACK_NAME);
@@ -527,7 +518,6 @@ public class Attributers {
         DEFAULT_PREFIX.put(ITEM_ATTRIBUTE_MODIFIER, "am");
         DEFAULT_PREFIX.put(ITEM_CAN_X, "c");
         DEFAULT_PREFIX.put(ITEM, "i");
-        DEFAULT_PREFIX.put(ITEM2, "i");
         DEFAULT_PREFIX.put(ATTRIBUTE_MODIFIER, "am");
         DEFAULT_PREFIX.put(ATTRIBUTE, "a");
         DEFAULT_PREFIX.put(TEAM_MEMBER, "m");
@@ -537,14 +527,12 @@ public class Attributers {
         DEFAULT_PREFIX.put(SCOREBOARD_SCORE, "ss");
         DEFAULT_PREFIX.put(BOSSBAR, "b");
         DEFAULT_PREFIX.put(PROFILER_TIMING, "pt");
-        DEFAULT_PREFIX.put(PROFILER_TIMING2, "pt");
         DEFAULT_PREFIX.put(MOD_AUTHOR, "ma");
         DEFAULT_PREFIX.put(MOD_CONTRIBUTOR, "mc");
         DEFAULT_PREFIX.put(MOD_CREDIT, "mc");
         DEFAULT_PREFIX.put(MOD_LICENSE, "ml");
         DEFAULT_PREFIX.put(MOD_BADGE, "mb");
         DEFAULT_PREFIX.put(MOD, "m");
-        DEFAULT_PREFIX.put(MOD2, "m");
         DEFAULT_PREFIX.put(PACK, "p");
         DEFAULT_PREFIX.put(RECORD, "r");
         DEFAULT_PREFIX.put(OFFER, "o");
