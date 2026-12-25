@@ -21,6 +21,7 @@ import com.minenash.customhud.render.CustomHudRenderer3;
 import com.terraformersmc.modmenu.ModMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -281,6 +282,13 @@ final class AttributeChecks {
         }
         check(value("setting:particles").getBoolean() && value("setting:chatVisibility").getBoolean() && !value("setting:mainHand").getBoolean(),
                 "Shown particles, a shown chat and a right main hand should be true, true and false");
+        var options = Minecraft.getInstance().options;
+        expect("setting:chatVisibility", "Shown");
+        expect("setting:mainHand", "Right");
+        expect("setting:renderClouds", options.cloudStatus().get().caption().getString());
+        expect("setting:graphicsPreset", I18n.get(options.graphicsPreset().get().getKey()));
+        expect("setting:inactivityFpsLimit", options.inactivityFpsLimit().get().caption().getString());
+        expect("setting:prioritizeChunkUpdates", options.prioritizeChunkUpdates().get().caption().getString());
     }
 
     private static void romanNumerals(Minecraft client) {
