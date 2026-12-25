@@ -1,19 +1,13 @@
 package com.minenash.customhud.HudElements.icon;
 
-import com.minenash.customhud.CustomHud;
 import com.minenash.customhud.data.Flags;
 import com.minenash.customhud.render.RenderPiece;
 import com.mojang.blaze3d.platform.NativeImage;
-import java.io.IOException;
-import java.util.Optional;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
 
 public class SimpleTextureIconElement extends IconElement {
-    private static final Minecraft client = Minecraft.getInstance();
     private static final Identifier TEXTURE_NOT_FOUND = Identifier.parse("textures/item/barrier.png");
 
     private final Identifier texture;
@@ -32,20 +26,12 @@ public class SimpleTextureIconElement extends IconElement {
         super(flags, 0);
         this.pipeline = crosshair ? GuiPipeline.CROSSHAIR : GuiPipeline.TEXTURED;
 
-        NativeImage img = null;
-        try {
-            Optional<Resource> resource = client.getResourceManager().getResource(texture);
-            if (resource.isPresent())
-                img = NativeImage.read(resource.get().open());
+        try (NativeImage image = readTexture(texture)) {
+            iconAvailable = image != null;
+            textureWidth = iconAvailable ? image.getWidth() : 16;
+            textureHeight = iconAvailable ? image.getHeight() : 16;
         }
-        catch (IOException e) { CustomHud.LOGGER.catching(e); }
-
-
-        iconAvailable = img != null;
         this.texture = iconAvailable ? texture : TEXTURE_NOT_FOUND;
-
-        textureWidth = iconAvailable ? img.getWidth() : 16;
-        textureHeight = iconAvailable ? img.getHeight() : 16;
 
         height = (int) (11 * flags.scale);
         width = (int) (height * ((float)textureWidth/textureHeight));

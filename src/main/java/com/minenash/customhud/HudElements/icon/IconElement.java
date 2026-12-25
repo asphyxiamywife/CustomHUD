@@ -1,13 +1,19 @@
 package com.minenash.customhud.HudElements.icon;
 
+import com.minenash.customhud.CustomHud;
 import com.minenash.customhud.data.Flags;
 import com.minenash.customhud.HudElements.functional.FunctionalElement;
 import com.minenash.customhud.complex.ListManager;
 import com.minenash.customhud.render.RenderPiece;
+import com.mojang.blaze3d.platform.NativeImage;
 import org.joml.Matrix3x2fStack;
 
+import java.io.IOException;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.item.ItemStack;
 
 public abstract class IconElement extends FunctionalElement {
@@ -45,6 +51,19 @@ public abstract class IconElement extends FunctionalElement {
         matrices.translate(renderWidth/2, renderHeight/2);
         matrices.rotate(this.rotation);
         matrices.translate(-renderWidth/2, -renderHeight/2);
+    }
+
+    protected static NativeImage readTexture(Identifier texture) {
+        Optional<Resource> resource = CustomHud.CLIENT.getResourceManager().getResource(texture);
+        if (resource.isEmpty())
+            return null;
+        try {
+            return NativeImage.read(resource.get().open());
+        }
+        catch (IOException e) {
+            CustomHud.LOGGER.catching(e);
+            return null;
+        }
     }
 
     public void renderItemStack(GuiGraphicsExtractor context, int x, int y, ItemStack stack, boolean fitInLine) {
