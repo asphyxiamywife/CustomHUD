@@ -57,7 +57,6 @@ public abstract class IconElement extends FunctionalElement {
                 matrices.translate(0, -(size*scale-11)/2);
             matrices.scale(size/16F * scale, size/16F * scale);
             rotate(matrices, 16, 16);
-            rotate(matrices, 16, 16);
 
             context.item(stack, 0, 0);
         }
