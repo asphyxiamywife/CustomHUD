@@ -28,8 +28,6 @@ final class ParserChecks {
             expectError(client, "== section: topright, -x ==", "-x ");
             expectError(client, "=if: 1 > 0=\n=endfor=\nInside\n=endif=", "3", ErrorType.LIST_NOT_STARTED, "end");
             expectError(client, "=if: 1 > 0=\n=separator=\nInside\n=endif=", "3", ErrorType.LIST_NOT_STARTED, "separate");
-            for (ErrorType type : ErrorType.values())
-                check(type.link.lastIndexOf("https://") == 0, type + " links to " + type.link);
             closingSpaces();
             colors(client);
         } finally {

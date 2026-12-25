@@ -84,13 +84,11 @@ public enum ErrorType {
     public final String link;
 
     ErrorType(String linkText, String link, String msg) {
-        this.message = msg;
-        this.linkText = linkText == null ? null : Component.literal(linkText).withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE);
-        this.link = "https://customhud.dev/v4/" + link;
+        this(linkText, link, msg, false);
     }
     ErrorType(String linkText, String link, String msg, boolean directLink) {
         this.message = msg;
         this.linkText = linkText == null ? null : Component.literal(linkText).withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE);
-        this.link = directLink ? link : "https://customhud.dev/v4/" + link;
+        this.link = directLink || link == null ? link : "https://customhud.dev/v4/" + link;
     }
 }
