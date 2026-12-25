@@ -189,7 +189,7 @@ public class CustomHud implements ModInitializer {
 
 	public static boolean ignoreFirstToast = false;
 	private static void updateProfiles() {
-		WatchKey key = CustomHud.profileWatcher.poll();
+		WatchKey key = profileWatcher == null ? null : profileWatcher.poll();
 		if (key == null)
 			return;
 		Set<String> changedFiles = new LinkedHashSet<>();
