@@ -144,7 +144,7 @@ public class VariableParser {
                         startIndex = i+2;
                         i++;
                     }
-                    else if (nest == 0 && i+2 < chars.length && chars[i+1] == 'z' && (chars[i+1] == 'n' || chars[i+1] == 'm')) {
+                    else if (nest == 0 && i+2 < chars.length && chars[i+1] == 'z' && (chars[i+2] == 'n' || chars[i+2] == 'm')) {
                         parts.add(str.substring(startIndex, i));
                         parts.add(str.substring(i,i+3));
                         startIndex = i+3;
