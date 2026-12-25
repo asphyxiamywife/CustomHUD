@@ -26,9 +26,6 @@ public class BooleanSupplierElement implements HudElement {
     protected static BlockPos blockPos() { return client.getCameraEntity().blockPosition(); }
 
 
-//    public static final Supplier<Boolean> NEW_RENDERER = () -> CustomHud.useNewRenderer;
-
-
     public static final Supplier<Boolean> PROFILE_IN_CYCLE = () -> ProfileManager.getActive() != null && ProfileManager.getActive().cycle;
 
     public static final Supplier<Boolean> VSYNC = () -> client.options.enableVsync().get();

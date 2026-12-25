@@ -41,8 +41,6 @@ public class ProfileLineEntry extends LineEntry {
             b.setTooltip(Tooltip.create(Component.literal(ProfileManager.getActive() == profile ? "Turn off this profile" : "Swap to this profile")));
         });
 
-//        String editText = "Will open in your text editor\n\n Not opening? Shift-click to edit in game";
-
         this.edit = button("Edit", ProfileManager.openTooltipStr, 40, (b) -> ProfileManager.open(profile));
         this.cycled = button(profile.cycle ? "☑" : "☐", "Include this profile in the profile cycle", 16, (b) -> {
             profile.cycle = !profile.cycle;
