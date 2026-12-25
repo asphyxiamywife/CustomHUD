@@ -6,7 +6,15 @@ import java.util.UUID;
 
 public class ListProviderSet {
 
-    public record Entry(ListProvider provider, UUID id, String prefix, boolean reverse) {}
+    public record Entry(ListProvider provider, UUID id, String prefix, boolean reverse, String attribute) {
+        public Entry(ListProvider provider, UUID id, String prefix, boolean reverse) {
+            this(provider, id, prefix, reverse, "");
+        }
+
+        public Entry withAttribute(String attribute) {
+            return new Entry(provider, id, prefix, reverse, attribute);
+        }
+    }
 
     public final List<Entry> entries;
 
