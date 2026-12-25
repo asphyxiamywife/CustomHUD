@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.complex.ComplexData;
 import com.minenash.customhud.CustomHud;
-import com.minenash.customhud.complex.OpenGlGpuTimer;
 import com.minenash.customhud.data.DebugCharts;
 import com.minenash.customhud.data.Profile;
 import net.minecraft.client.KeyMapping;
@@ -30,8 +29,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Minecraft.class)
 public abstract class MinecraftClientMixin {
 
-    @Unique private OpenGlGpuTimer customhud$openGlGpuTimer;
-
     @Shadow @Final public Options options;
     @Shadow public abstract double getGpuUtilization();
 
@@ -53,33 +50,15 @@ public abstract class MinecraftClientMixin {
         return p;
     }
 
-    @Inject(method = "renderFrame", at = @At("HEAD"))
-    public void beginGpuUsageQuery(boolean tick, CallbackInfo ci) {
-        Profile profile = ProfileManager.getActive();
-        if (profile == null || !profile.enabled.gpuMetrics || !OpenGlGpuTimer.isSupported())
-            return;
-
-        if (customhud$openGlGpuTimer == null)
-            customhud$openGlGpuTimer = new OpenGlGpuTimer();
-
-        double usage = customhud$openGlGpuTimer.beginFrame();
-        if (Double.isFinite(usage))
-            ComplexData.updateGpuUsage(usage);
-    }
-
     @Inject(method = "renderFrame", at = @At("RETURN"))
     public void getGpuUsage(boolean tick, CallbackInfo ci) {
-        if (customhud$openGlGpuTimer != null)
-            customhud$openGlGpuTimer.endFrame();
-
         Profile profile = ProfileManager.getActive();
         if (profile == null || !profile.enabled.gpuMetrics) {
             ComplexData.resetGpuUsage();
             return;
         }
 
-        if (!OpenGlGpuTimer.isSupported())
-            ComplexData.updateGpuUsage(getGpuUtilization());
+        ComplexData.updateGpuUsage(getGpuUtilization());
     }
 
     @WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z"))
@@ -88,16 +67,7 @@ public abstract class MinecraftClientMixin {
         return original.call(instance, entryId)
                 || (DebugScreenEntries.GPU_UTILIZATION.equals(entryId)
                     && profile != null
-                    && profile.enabled.gpuMetrics
-                    && !OpenGlGpuTimer.isSupported());
-    }
-
-    @Inject(method = "close", at = @At("HEAD"))
-    public void closeGpuUsageQuery(CallbackInfo ci) {
-        if (customhud$openGlGpuTimer != null) {
-            customhud$openGlGpuTimer.close();
-            customhud$openGlGpuTimer = null;
-        }
+                    && profile.enabled.gpuMetrics);
     }
 
 
