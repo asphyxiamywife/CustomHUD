@@ -139,6 +139,15 @@ public class CustomHud implements ModInitializer {
 		}
 
 
+		// These presses were counted for this profile, so they have to be used before a key switches to another one.
+		if (profile != null) {
+			for (Toggle t : profile.toggles.values()) {
+				while (t.key.consumeClick()) {
+					t.toggle();
+					saveDelay = 100;
+				}
+			}
+		}
 		while (kb_refreshProfilerTimings.consumeClick()) {
 			ComplexData.refreshTimings = true;
 		}
@@ -157,17 +166,6 @@ public class CustomHud implements ModInitializer {
 				saveDelay = 100;
 			}
 		}
-		// Only check toggles for the active profile to avoid consuming key presses
-		Profile activeProfile = ProfileManager.getActive();
-		if (activeProfile != null) {
-			for (Toggle t : activeProfile.toggles.values()) {
-				if (t.key.consumeClick()) {
-					t.toggle();
-					saveDelay = 100;
-				}
-			}
-		}
-
 		while (kb_showErrors.consumeClick()) {
 			if (client.screen == null)
 				if (ProfileManager.getActive() != null && Errors.hasErrors(ProfileManager.getActive().name))
