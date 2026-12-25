@@ -2,6 +2,7 @@ package com.minenash.customhud.test;
 
 import com.minenash.customhud.HudElements.icon.BossbarIcon;
 import com.minenash.customhud.HudElements.icon.IconElement;
+import com.minenash.customhud.HudElements.icon.ModIconElement;
 import com.minenash.customhud.HudElements.icon.SupPlayerHeadIconElement;
 import com.minenash.customhud.HudElements.list.ListProviderSet;
 import com.minenash.customhud.ProfileManager;
@@ -14,6 +15,7 @@ import com.minenash.customhud.registry.CustomHudRegistry;
 import com.minenash.customhud.render.CustomHudRenderer3;
 import com.minenash.customhud.render.RenderPiece;
 import com.mojang.authlib.GameProfile;
+import com.terraformersmc.modmenu.util.mod.Mod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -24,6 +26,7 @@ import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
 
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -49,6 +52,7 @@ final class IconChecks {
             nearlyDeadBossesHaveHealth(client);
             oldSlotIcons(client);
             packIcon(client);
+            modIconSize(client);
         } finally {
             ProfileManager.setActive(null);
         }
@@ -143,6 +147,25 @@ final class IconChecks {
     private static void packIcon(Minecraft client) {
         int icons = blits(render(client, "{resource_pack:vanilla:icon}")).size();
         check(icons == 1, "The icon of a resource pack is drawn " + icons + " times");
+    }
+
+    private static void modIconSize(Minecraft client) {
+        List<Object> sizes = new ArrayList<>();
+        Mod mod = (Mod) Proxy.newProxyInstance(Mod.class.getClassLoader(), new Class<?>[]{Mod.class}, (_, method, arguments) -> {
+            if (!method.getName().equals("getIcon"))
+                return "test_mod";
+            sizes.add(arguments[1]);
+            throw new IllegalStateException("no icon");
+        });
+        int guiScale = client.options.guiScale().get();
+        client.options.guiScale().set(0);
+        int expected = 10 * client.getWindow().getGuiScale();
+        try {
+            blits(client, new ModIconElement(null, () -> mod, new Flags()));
+        } finally {
+            client.options.guiScale().set(guiScale);
+        }
+        check(sizes.equals(List.of(expected)), "With an automatic GUI scale, mod icons are " + sizes + " pixels large");
     }
 
     private static BlitRenderState slotIcon(Minecraft client, String icon) {
