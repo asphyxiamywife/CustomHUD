@@ -135,7 +135,7 @@ public class AttributeFunctions {
     public static final Function<Subtitle,Identifier> SUBTITLE_ID = (subtitle) -> ((SubtitleEntryDuck)subtitle).customhud$getSoundID();
     public static final Function<Subtitle,String> SUBTITLE_NAME = (subtitle) -> subtitle.getText().getString();
     public static final Function<Subtitle,Number> SUBTITLE_AGE = (subtitle) -> SUBTITLE_SOUND_AGE.apply(sound(subtitle));
-    public static final Function<Subtitle,Number> SUBTITLE_TIME = (subtitle) -> SUBTITLE_SOUND_AGE.apply(sound(subtitle));
+    public static final Function<Subtitle,Number> SUBTITLE_TIME = (subtitle) -> SUBTITLE_SOUND_TIME.apply(sound(subtitle));
     public static final Function<Subtitle,Number> SUBTITLE_ALPHA = (subtitle) -> SUBTITLE_SOUND_ALPHA.apply(sound(subtitle));
     public static final Function<Subtitle,Number> SUBTITLE_DISTANCE = (subtitle) -> SUBTITLE_SOUND_DISTANCE.apply(sound(subtitle));
     public static final Function<Subtitle,Number> SUBTITLE_X = (subtitle) -> SUBTITLE_SOUND_X.apply(sound(subtitle));
