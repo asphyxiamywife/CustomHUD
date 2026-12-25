@@ -150,6 +150,7 @@ public class ErrorsScreen extends Screen {
 
             public ErrorEntryHeader() {
                 super(new Errors.Error("§nLine", "Source", ErrorType.HEADER, ""));
+                expands = false;
             }
 
             @Override
@@ -178,27 +179,30 @@ public class ErrorsScreen extends Screen {
                 msgX = 36 + sourceSectionWidth + 15;
 
                 refLength = error.type().linkText == null ? 0 : font.width(error.type().linkText);
-                refX = error.type().linkText == null ? 0 : width - 28 - refLength;
+                refX = width - 28 - refLength;
+                int textEnd = refX - 4;
 
-                expandedMsg = font.split(FormattedText.of( error.type().message + error.context() ), width - 36 - 16);
-                collapsedMsg = ensureLength(error.type().message + error.context(), width - msgX - 16 - refLength, "…");
-                collapsedSource = ensureLength(error.source().replace('§', '&'), sourceSectionWidth,
-                        error.source().startsWith("{{") ? "…}}" : error.source().startsWith("{") ? "…}" : "…");
-                expandedSource = ensureLength(error.source().replace('§', '&'), width - 36 - 16 - refLength,
-                        error.source().startsWith("{{") ? "…}}" : error.source().startsWith("{") ? "…}" : "…");
+                String message = error.type().message + error.context();
+                expandedMsg = font.split(FormattedText.of(message), width - 36 - 16);
+                collapsedMsg = ensureLength(message, textEnd - msgX, "…");
+
+                String source = error.source().replace('§', '&');
+                String sourceEnd = source.startsWith("{{") ? "…}}" : source.startsWith("{") ? "…}" : "…";
+                collapsedSource = ensureLength(source, sourceSectionWidth, sourceEnd);
+                expandedSource = ensureLength(source, textEnd - 36, sourceEnd);
             }
 
             private String ensureLength(String str, int width, String suffix) {
                 if (font.width(str) <= width)
                     return str;
-                else {
-                    str = str.substring(0, str.length() - suffix.length() + 1);
-                    expands = true;
-                    int endWidth = font.width("suffix");
-                    while (font.width(str) > width - endWidth)
-                        str = str.substring(0, str.length() - 1);
-                    return str + suffix;
-                }
+                expands = true;
+                if (width < font.width(suffix))
+                    return "";
+                return font.substrByWidth(FormattedText.of(str), width - font.width(suffix)).getString() + suffix;
+            }
+
+            private boolean isOnLink(double x) {
+                return error.type().link != null && x >= refX && x <= refX + refLength;
             }
 
             public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
@@ -206,7 +210,7 @@ public class ErrorsScreen extends Screen {
                 if (hovered) {
                     int extendedHeight = ErrorListWidget.this.getSelected() == this ? (18 * expandedMsg.size()) : 0;
                     context.fill(0, y + y_offset, width, y + y_offset + 18 + extendedHeight, 0x22FFFFFF);
-                    if (mouseX >= refX && mouseX <= refX + refLength)
+                    if (isOnLink(mouseX))
                         context.setTooltipForNextFrame(font, Component.literal("§eClick to open the " + error.type().linkText.getString() + " page"), mouseX, mouseY);
                 }
 
@@ -214,7 +218,7 @@ public class ErrorsScreen extends Screen {
                 int ceX = maxScrollAmount()  > 0 ? width-16 : width-12;
 
                 context.centeredText(font, error.line(), lineColumnX, y + y_offset, 0xFFFFFFFF);
-                if (refX > 0)
+                if (error.type().linkText != null)
                     context.text(font, error.type().linkText, refX, y + y_offset, 0xFFFFFFFF);
                 if (ErrorListWidget.this.getSelected() != this) {
                     if (expands)
@@ -239,7 +243,7 @@ public class ErrorsScreen extends Screen {
 
             @Override
             public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-                if (click.x() >= refX && click.x() <= refX + refLength)
+                if (isOnLink(click.x()))
                     Blaze3D.openUri(URI.create(error.type().link));
                 else if (expands && ErrorListWidget.this.getSelected() != this)
                     ErrorListWidget.this.setSelected(this);
