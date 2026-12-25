@@ -59,10 +59,10 @@ final class DebugShortcutChecks {
         context.takeScreenshot("values_target_entity");
 
         List<Scenario> scenarios = List.of(
-                new Scenario("normal", profiles.get("HUD Test 01 - Normal"), true),
-                new Scenario("forced_profiler", profiles.get("HUD Test 11 - Profiler"), true),
-                new Scenario("metrics_charts", profiles.get("HUD Test 12 - Metrics"), true),
-                new Scenario("mod_disabled", profiles.get("HUD Test 01 - Normal"), false));
+                new Scenario("normal", profiles.get("HUD Test 01 - Normal"), "HUD Test 01 - Normal", true),
+                new Scenario("forced_profiler", profiles.get("HUD Test 11 - Profiler"), "Forced profiler regression", true),
+                new Scenario("metrics_charts", profiles.get("HUD Test 12 - Metrics"), "Performance and formatting values", true),
+                new Scenario("mod_disabled", profiles.get("HUD Test 01 - Normal"), "HUD Test 01 - Normal", false));
         for (Scenario scenario : scenarios) {
             context.runOnClient(client -> {
                 ProfileManager.setActive(scenario.profile());
@@ -84,17 +84,20 @@ final class DebugShortcutChecks {
             capture(context, scenario.name() + "_f3_off");
             toggleEntry(context, InputConstants.KEY_B, DebugScreenEntries.ENTITY_HITBOXES, true);
             capture(context, scenario.name() + "_hitboxes_on");
+            assertVisible(context, scenario, "hitboxes");
             assertProfiler(context, scenario);
             toggleEntry(context, InputConstants.KEY_B, DebugScreenEntries.ENTITY_HITBOXES, false);
             capture(context, scenario.name() + "_hitboxes_off");
             toggleEntry(context, InputConstants.KEY_G, DebugScreenEntries.CHUNK_BORDERS, true);
             capture(context, scenario.name() + "_chunk_borders_on");
+            assertVisible(context, scenario, "chunk borders");
             assertProfiler(context, scenario);
             toggleEntry(context, InputConstants.KEY_G, DebugScreenEntries.CHUNK_BORDERS, false);
             capture(context, scenario.name() + "_chunk_borders_off");
             toggleEntry(context, InputConstants.KEY_B, DebugScreenEntries.ENTITY_HITBOXES, true);
             toggleEntry(context, InputConstants.KEY_G, DebugScreenEntries.CHUNK_BORDERS, true);
             capture(context, scenario.name() + "_hitboxes_and_borders");
+            assertVisible(context, scenario, "hitboxes and chunk borders");
             assertProfiler(context, scenario);
             toggleEntry(context, InputConstants.KEY_B, DebugScreenEntries.ENTITY_HITBOXES, false);
             toggleEntry(context, InputConstants.KEY_G, DebugScreenEntries.CHUNK_BORDERS, false);
@@ -194,6 +197,11 @@ final class DebugShortcutChecks {
         return !HudText.extract(client).isEmpty();
     }
 
+    private static void assertVisible(ClientGameTestContext context, Scenario scenario, String shown) {
+        context.runOnClient(client -> check(FrameProbe.count(scenario.title()) == (scenario.enabled() ? 1 : 0),
+                scenario.name() + ": CustomHUD is " + (scenario.enabled() ? "hidden" : "shown") + " with " + shown));
+    }
+
     private static void assertProfiler(ClientGameTestContext context, Scenario scenario) {
         if (!scenario.name().equals("forced_profiler")) return;
         context.runOnClient(client -> {
@@ -231,6 +239,6 @@ final class DebugShortcutChecks {
         }
     }
 
-    private record Scenario(String name, Profile profile, boolean enabled) {}
+    private record Scenario(String name, Profile profile, String title, boolean enabled) {}
     private record Chart(String name, int key, Predicate<Minecraft> enabled) {}
 }
