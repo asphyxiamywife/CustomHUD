@@ -1174,10 +1174,10 @@ public class VariableParser {
             case "lunar_time" -> LUNAR_TIME;
 
             case "particles", "p" -> PARTICLES;
-            case "streaming_sounds", "sounds" -> STREAMING_SOUNDS;
-            case "max_streaming_sounds", "max_sounds" -> MAX_STREAMING_SOUNDS;
-            case "static_sounds" -> STATIC_SOUNDS;
-            case "max_static_sounds" -> MAX_STATIC_SOUNDS;
+            case "streaming_sounds" -> STREAMING_SOUNDS;
+            case "max_streaming_sounds" -> MAX_STREAMING_SOUNDS;
+            case "static_sounds", "sounds" -> STATIC_SOUNDS;
+            case "max_static_sounds", "max_sounds" -> MAX_STATIC_SOUNDS;
 
             case "slots_used" -> {enabled.slots = true; yield SLOTS_USED;}
             case "slots_empty" -> {enabled.slots = true; yield SLOTS_EMPTY;}
