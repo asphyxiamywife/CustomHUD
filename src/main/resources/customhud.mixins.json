@@ -20,6 +20,7 @@
     "ResourcePackProfileMetadataMixin",
     "ResourcePackProfileMixin",
     "SubtitleEntryMixin",
+    "TimerQueryMixin",
     "TitleScreenMixin",
     "WorldTimeUpdateS2CPacketMixin",
     "accessors.AttributeContainerAccessor",
