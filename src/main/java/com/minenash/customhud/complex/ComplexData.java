@@ -64,10 +64,7 @@ public class ComplexData {
     public static Entity lastHitEntity = null;
     public static double lastHitEntityDist = Double.NaN;
     public static long lastHitEntityTime = -1;
-    public static String[] sounds = null;
-    public static String[] clientChunkCache = null;
     public static int timeOfDay = -1;
-    public static double x1 = 0, y1 = 0, z1 = 0, velocityXZ = 0, velocityY = 0, velocityXYZ = 0;
 
     private static final Minecraft client = Minecraft.getInstance();
     private static final BlockState AIR_BLOCK_STATE = Blocks.AIR.defaultBlockState();
@@ -235,12 +232,6 @@ public class ComplexData {
                     world.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, client.getCameraEntity().blockPosition()).index()];
             localDifficulty = new DifficultyInstance(world.getDifficulty(), world.getOverworldClockTime(),
                     serverChunk == null ? 0 : serverChunk.getInhabitedTime(), moonBrightness);
-            Profiler.get().pop();
-        }
-
-        if (profile.enabled.sound) {
-            Profiler.get().push("sound");
-            sounds = new String[] {"0", "0"};
             Profiler.get().pop();
         }
 
@@ -443,14 +434,11 @@ public class ComplexData {
         serverWorld = null;
         localDifficulty = null;
         world = null;
-        sounds = null;
-        clientChunkCache = null;
         clicks = null;
         frameTimeMetrics = new double[4];
         tickTimeMetrics = new double[4];
         pingMetrics = new double[4];
         packetSizeMetrics = new double[4];
-        x1 = y1 = z1 = velocityXZ = velocityY = velocityXYZ = 0;
         slots_used = slots_empty = 0;
         clicksSoFar[0] = clicksSoFar[1] = 0;
         clicksPerSeconds[0] = clicksPerSeconds[1] = 0;
@@ -467,12 +455,10 @@ public class ComplexData {
         public boolean serverWorld = false;
         public boolean localDifficulty = false;
         public boolean world = false;
-        public boolean sound = false;
         public boolean targetBlock = false;
         public boolean targetFluid = false;
         public boolean targetEntity = false;
         public boolean time = false;
-        public boolean velocity = false;
         public boolean cpu = false;
         public boolean cpuUsage = false;
         public boolean updateStats = false;

@@ -15,7 +15,6 @@
     "MinecraftClientMixin",
     "MouseMixin",
     "PieChartMixin",
-    "PingMeasurerMixin",
     "PlayerEntityMixin",
     "ResourcePackProfileMetadataMixin",
     "ResourcePackProfileMixin",

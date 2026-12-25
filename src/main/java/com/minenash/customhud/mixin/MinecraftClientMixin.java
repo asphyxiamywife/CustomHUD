@@ -35,7 +35,6 @@ public abstract class MinecraftClientMixin {
 
     @Shadow @Final public Gui gui;
     @Shadow @Final public DebugScreenEntryList debugEntries;
-    @Shadow public abstract DebugScreenOverlay getDebugOverlay();
 
     @Shadow @Nullable public ClientLevel level;
 

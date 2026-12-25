@@ -26,9 +26,6 @@ public class ListProviderSet {
         this.entries = entries;
     }
 
-    public ListProviderSet with(ListProvider provider, UUID providerID, String prefix, boolean reverse) {
-        return with( new Entry(provider, providerID, prefix, reverse) );
-    }
     public ListProviderSet with(Entry entry) {
         List<Entry> es = new ArrayList<>(entries);
         es.add(entry);
