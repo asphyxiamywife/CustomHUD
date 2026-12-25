@@ -6,6 +6,7 @@ import com.minenash.customhud.errors.Errors;
 import net.minecraft.client.Minecraft;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -24,6 +25,7 @@ final class ParserChecks {
             expectReported(client, "{$1000, 1}");
             expectError(client, "{bar, -x, 1}", "-x");
             expectError(client, "== section: topright, -x ==", "-x ");
+            colors(client);
         } finally {
             ProfileManager.setActive(null);
         }
@@ -40,6 +42,13 @@ final class ParserChecks {
         List<String> shown = extract(client, "Before\n" + broken + "\nAfter").stream().map(HudText::string).toList();
         check(shown.contains("Before") && shown.contains("After"), broken + " left only " + shown + " of its profile");
         check(Errors.hasErrors(NAME), broken + " is not reported");
+    }
+
+    private static void colors(Minecraft client) {
+        for (String color : new String[]{"&zm", "&zn", "&c"}) {
+            String shown = extract(client, color + "Text").stream().map(HudText::string).collect(Collectors.joining());
+            check(shown.equals("Text"), color + "Text is drawn as " + shown);
+        }
     }
 
     private static List<HudText> extract(Minecraft client, String text) {
