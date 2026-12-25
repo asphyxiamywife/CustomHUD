@@ -25,6 +25,7 @@ import com.terraformersmc.modmenu.ModMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -41,6 +42,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -59,6 +61,7 @@ final class AttributeChecks {
             loops(client);
             iconsAreNotNumbers(client);
             parentMod();
+            receivedPower();
             lastHitEntity(client);
             durability(client);
             namespaces();
@@ -255,6 +258,14 @@ final class AttributeChecks {
         expect("mod:fabric-api:parent:id", "-");
         for (String list : new String[]{"mod:fabric-api:parent", "mod:fabric-api:parent:children"})
             expect(list, "0");
+    }
+
+    private static void receivedPower() {
+        var power = new AttributeHelpers.ReceivedPower(Direction.UP, 0, 0);
+        for (var direction : Map.of("direction", "up", "dir", "up", "opposite_direction", "down", "odir", "down").entrySet()) {
+            String actual = Attributers.RECEIVED_POWER.get(null, () -> power, direction.getKey(), new Flags(), null).getString();
+            check(actual.equals(direction.getValue()), "The " + direction.getKey() + " of power from above is " + actual);
+        }
     }
 
     private static void lastHitEntity(Minecraft client) {
