@@ -30,6 +30,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Interaction;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -56,6 +59,7 @@ final class AttributeChecks {
             loops(client);
             iconsAreNotNumbers(client);
             parentMod();
+            lastHitEntity(client);
             durability(client);
             namespaces();
             bossBars();
@@ -251,6 +255,20 @@ final class AttributeChecks {
         expect("mod:fabric-api:parent:id", "-");
         for (String list : new String[]{"mod:fabric-api:parent", "mod:fabric-api:parent:children"})
             expect(list, "0");
+    }
+
+    private static void lastHitEntity(Minecraft client) {
+        var stand = new ArmorStand(client.level, 0, 0, 0);
+        var hitPosition = ComplexData.targetEntityHitPos;
+        ComplexData.targetEntityHitPos = client.player.position();
+        try {
+            client.player.attack(stand);
+            check(ComplexData.lastHitEntity == stand, "The last hit entity is " + ComplexData.lastHitEntity + " instead of the armor stand");
+            client.player.attack(new Interaction(EntityType.INTERACTION, client.level));
+            check(ComplexData.lastHitEntity == stand, "An interaction entity, which cannot be attacked, counts as hit");
+        } finally {
+            ComplexData.targetEntityHitPos = hitPosition;
+        }
     }
 
     private static void durability(Minecraft client) {
