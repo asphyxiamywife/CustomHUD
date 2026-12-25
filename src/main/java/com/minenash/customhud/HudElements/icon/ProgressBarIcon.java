@@ -4,10 +4,8 @@ import com.minenash.customhud.conditionals.Operation;
 import com.minenash.customhud.data.Flags;
 import com.minenash.customhud.render.RenderPiece;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
@@ -127,11 +125,7 @@ public class ProgressBarIcon extends IconElement {
         public BossBarStyle(BossBarColor color, BossBarOverlay style) {this.bossBar = new BossbarIcon.BasicBar(color, style);}
         public void extractRenderState(GuiGraphicsExtractor context, float progress, boolean background) {
             bossBar.setProgress(progress);
-            if (background)
-                BossbarIcon.extractBar(context, bossBar, 182, BossHealthOverlay.BAR_BACKGROUND_SPRITES, BossHealthOverlay.OVERLAY_BACKGROUND_SPRITES);
-            int i = Mth.lerpDiscrete(bossBar.getProgress(), 0, 182);
-            if (i > 0)
-                BossbarIcon.extractBar(context, bossBar, i, BossHealthOverlay.BAR_PROGRESS_SPRITES, BossHealthOverlay.OVERLAY_PROGRESS_SPRITES);
+            BossbarIcon.extractBar(context, bossBar, background);
         }
     }
 
