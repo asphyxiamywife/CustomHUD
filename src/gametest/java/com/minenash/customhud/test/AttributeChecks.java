@@ -5,6 +5,7 @@ import com.minenash.customhud.HudElements.SettingsElement;
 import com.minenash.customhud.HudElements.icon.IconElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.list.AttributeHelpers;
+import com.minenash.customhud.HudElements.list.Attributers;
 import com.minenash.customhud.HudElements.list.ListProviderSet;
 import com.minenash.customhud.HudElements.supplier.NumberSupplierElement;
 import com.minenash.customhud.HudElements.supplier.StringSupplierElement;
@@ -133,6 +134,19 @@ final class AttributeChecks {
                 expect(list, "0");
             expectError("item:main:enchants.nmae", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
             expectError("hotbar_items.enchants", ErrorType.UNKNOWN_ATTRIBUTE, "enchants");
+            expectError("effects.nmae, \"{e:name}\"", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
+            expectError("item:main:enchants.nmae, \"{e:name}\"", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
+            for (String list : new String[]{"effects.nmae", "item:main:enchants.nmae", "loop[3].nmae"}) {
+                Profile profile = ProfileFixtures.parseText("Unknown attribute", "\n=for: " + list + "=\nText\n=endfor=");
+                checkError("=for: " + list + "=", profile, "2", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
+            }
+
+            int attributers = Attributers.ATTRIBUTER_MAP.size();
+            for (String list : new String[]{"{target_villager_offers, \"{o:uses}\"}", "=for: target_villager_offers=\n{o:uses}\n=endfor="}) {
+                Profile profile = ProfileFixtures.parseText("Default attribute", list);
+                check(!Errors.hasErrors(profile.name), list + " has errors: " + Errors.getErrors(profile.name));
+                check(Attributers.ATTRIBUTER_MAP.size() == attributers, list + " registers the default attribute of its list");
+            }
         } finally {
             client.player.setItemInHand(InteractionHand.MAIN_HAND, original);
             ProfileManager.setActive(null);
@@ -354,9 +368,13 @@ final class AttributeChecks {
     private static void expectError(String name, ErrorType type, String context) {
         Profile profile = Profile.create(name);
         VariableParser.parseElement("{" + name + "}", profile, 0, profile.enabled, new ListProviderSet());
+        checkError("{" + name + "}", profile, "1", type, context);
+    }
+
+    private static void checkError(String source, Profile profile, String line, ErrorType type, String context) {
         var errors = Errors.getErrors(profile.name);
-        check(errors.size() == 1 && errors.getFirst().type() == type && errors.getFirst().context().equals(context),
-                "{" + name + "}: expected " + type + " for " + context + ", got " + errors);
+        check(errors.size() == 1 && errors.getFirst().line().equals(line) && errors.getFirst().type() == type && errors.getFirst().context().equals(context),
+                source + ": expected " + type + " for " + context + " in line " + line + ", got " + errors);
     }
 
     private static void expect(String name, String expected) {
