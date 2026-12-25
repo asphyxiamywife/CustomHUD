@@ -1,7 +1,6 @@
 package com.minenash.customhud.HudElements;
 
 import com.minenash.customhud.HudElements.supplier.BooleanSupplierElement;
-import java.util.OptionalLong;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 

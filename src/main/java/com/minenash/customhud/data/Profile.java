@@ -285,11 +285,6 @@ public class Profile {
                 s.elements.add(new FunctionalElement.EndProfile());
         }
 
-//        if (!profile.convertLineBreak) {
-//            for (var s : profile.sections)
-//                s.elements.add(new FunctionalElement.NewLine());
-//        }
-
         return profile;
     }
 

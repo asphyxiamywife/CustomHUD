@@ -49,7 +49,6 @@ public class PackIconElement extends IconElement {
         matrices.translate(piece.x + shiftX, piece.y + shiftY - 2);
         if (!referenceCorner)
             matrices.translate(0, -(11*scale-11)/2F);
-//        matrices.scale(scale, scale, 0);
         int width = (int) (11*scale);
         rotate(matrices, width, width);
 

@@ -67,7 +67,6 @@ public class ListSuppliers {
     public static final Predicate<?> MOD_PREDICATE = (mod) -> !(((Mod) mod).isHidden() || ((Mod) mod).getBadges().contains(Mod.Badge.LIBRARY) || ((Mod) mod).getBadges().contains(Mod.Badge.MINECRAFT));
     public static final Predicate<?> ALL_ROOT_MODS_PREDICATE = (mod) -> !(((Mod) mod).isHidden() || IGNORE_MODS.contains(((Mod) mod).getId()));
     public static final Comparator<MobEffectInstance> EFFECT_ORDERING = Comparator.comparingInt(e -> e.getDuration() == -1 ? Integer.MAX_VALUE : e.getDuration());
-//    public static final Comparator<StatusEffectInstance> ALL_EFFECT_ORDERING = Comparator.comparingLong(e -> (3000000000L * e.getEffectType().getCategory().ordinal()) + (e.getDuration() == -1 ? Integer.MAX_VALUE : e.getDuration()));
 
     public static final ListProvider
     STATUS_EFFECTS = () -> Arrays.asList(CLIENT.player.getActiveEffects().stream().sorted(EFFECT_ORDERING).toArray()),
