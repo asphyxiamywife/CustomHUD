@@ -1,7 +1,5 @@
 package com.minenash.customhud.HudElements.list;
 
-import com.google.common.collect.ImmutableCollection;
-import com.google.common.collect.ImmutableList;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.interfaces.MultiElement;
 import com.minenash.customhud.HudElements.functional.FunctionalElement;
@@ -93,16 +91,6 @@ public class ListElement extends FunctionalElement implements HudElement, MultiE
     public String getString() {
         return expandIntoString();
     }
-//
-//    @Override
-//    public Number getNumber() {
-//        return provider.get().size();
-//    }
-//
-//    @Override
-//    public boolean getBoolean() {
-//        return !provider.get().isEmpty();
-//    }
 
     public static class MultiLineBuilder {
         private static final ListProvider EMPTY = () -> Collections.EMPTY_LIST;

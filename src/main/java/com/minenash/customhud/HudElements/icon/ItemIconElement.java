@@ -5,7 +5,6 @@ import com.minenash.customhud.render.CustomHudRenderer3;
 import com.minenash.customhud.render.RenderPiece;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 public class ItemIconElement extends IconElement {
 

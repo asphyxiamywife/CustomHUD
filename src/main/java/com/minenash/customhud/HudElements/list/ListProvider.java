@@ -11,11 +11,6 @@ import java.util.function.Supplier;
 public interface ListProvider {
     List<?> get();
 
-//    default Supplier<?> supplier(ListProvider provider) {
-//        return null;
-////        return provider instanceof ListFunctioner<?> ? ListManager::getValue : provider::get;
-//    }
-
     record ListFunctioner<T>(Supplier<T> supplier, Function<T,List<?>> function) implements ListProvider {
         @Override public List<?> get() {
             T value = supplier.get();

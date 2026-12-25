@@ -19,7 +19,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import java.util.Iterator;
 import java.util.List;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
@@ -55,15 +54,6 @@ public class ErrorsScreen extends Screen {
     protected void init() {
         this.listWidget = new ErrorListWidget(profile);
         this.addWidget(listWidget);
-
-//        profiles[0] = this.addDrawableChild( ButtonWidget.builder(Text.literal("Profile 1"), button -> changeProfile(1))
-//                .position(this.width / 2 - 40 - 90, 24).size(80, 20).build() );
-
-//        profiles.add(this.addDrawableChild( ButtonWidget.builder(Text.literal("Profile 2"), button -> changeProfile(ProfileManager.getActive().name))
-//                .position(this.width / 2 - 40, 24).size(80, 20).build() ));
-
-//        profiles[2] = this.addDrawableChild( ButtonWidget.builder(Text.literal("Profile 3"), button -> changeProfile(3))
-//                .position(this.width / 2 - 40 + 90, 24).size(80, 20).build() );
 
         if (openedFromNullScreen) {
             this.addRenderableWidget( Button.builder(Component.literal("Open Profile"), button -> ProfileManager.open(profile))
@@ -121,10 +111,6 @@ public class ErrorsScreen extends Screen {
 
             for (var e : Errors.getErrors(profile.name))
                 this.addEntry(new ErrorEntry(e));
-
-//            if (this.getSelectedOrNull() != null)
-//                this.centerScrollOn(ent);
-
         }
 
         @Override

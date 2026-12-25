@@ -37,7 +37,6 @@ import java.util.stream.Stream;
 
 public class CustomHud implements ModInitializer {
 
-	//Debug: LD_PRELOAD=/home/jakob/Programs/renderdoc_1.25/lib/librenderdoc.so
 	public static final Minecraft CLIENT = Minecraft.getInstance();
 	public static final Logger LOGGER = LogManager.getLogger("CustomHud");
 	public static boolean MODMENU_INSTALLED = false;

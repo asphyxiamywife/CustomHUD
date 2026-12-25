@@ -170,9 +170,6 @@ public class ExpressionParser {
 
         }
 
-//        for (Token token : tokens)
-//            System.out.println("[A]" + token);
-
         int start = -1;
         for (int i = 0; i < tokens.size(); i++) {
             TokenType type = tokens.get(i).type();
@@ -188,11 +185,7 @@ public class ExpressionParser {
 
         reduceTernary0(tokens);
 
-//        System.out.println("---------------");
-//        for (Token token : tokens)
-//            System.out.println("[B]" + token);
         return tokens;
-
     }
 
     private static boolean isNum(char c) {

@@ -73,7 +73,6 @@ import static java.util.UUID.randomUUID;
 
 public class VariableParser {
 
-//    private static final Pattern TEXTURE_ICON_PATTERN = Pattern.compile("((?:[a-z0-9/._-]+:)?[a-z0-9/._ -]+)(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?");
     private static final Pattern TEXTURE_ICON_PATTERN = Pattern.compile("((?:[a-z0-9/._-]+:)?[a-z0-9/._-]+(?:(?:[a-z0-9/._ -]*(?:-(?:sh|shift)(?:-?\\d+)(,(?:-?\\d+))?)[a-z0-9/._ -]*)|(?:[a-z0-9/._ -]*)))(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?");
 
     private static final Pattern HEX_COLOR_VARIABLE_PATTERN = Pattern.compile("&\\{(?:0x|#)?([0-9a-fA-F]{3,8})}");
@@ -94,8 +93,6 @@ public class VariableParser {
     }
 
     public static List<HudElement> addElements(String str, Profile profile, int debugLine, ComplexData.Enabled enabled, boolean line, ListProviderSet listProviders) {
-//        System.out.println("[Line " + debugLine+ "] '" + id + "'");
-
         List<HudElement> elements = new ArrayList<>();
 
         CustomHud.logInDebugMode("PARTITION:");
@@ -1399,8 +1396,6 @@ public class VariableParser {
             case "target_block_props", "target_block_properties", "tbprops" -> {enabled.world = enabled.targetBlock = true; yield TARGET_BLOCK_STATES;}
             case "target_block_tags", "target_tags", "tbt" -> {enabled.world = enabled.targetBlock = true; yield TARGET_BLOCK_TAGS;}
             case "target_block_powers", "target_powers" , "tbpowers" -> {enabled.world = enabled.targetBlock = true; yield TARGET_BLOCK_POWERS;}
-//            case "target_block_items", "tbitems" -> {enabled.targetBlock = enabled.world = true; yield TARGET_BLOCK_ITEMS;}
-//            case "target_block_items_compact", "tbic" -> {enabled.targetBlock = enabled.world = true; yield TARGET_BLOCK_COMPACT_ITEMS;}
             case "target_fluid_props", "target_fluid_properties", "tfprops" -> {enabled.world = enabled.targetFluid = true; yield TARGET_FLUID_STATES;}
             case "target_fluid_tags", "tft" -> {enabled.world = enabled.targetFluid = true; yield TARGET_FLUID_TAGS;}
             case "attributes" -> PLAYER_ATTRIBUTES;
@@ -1611,11 +1606,6 @@ public class VariableParser {
             Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, provider.attribute());
         return attribute;
     }
-
-//    private static HudElement getListAttributeSupplierElement(String name, Flags flags, ListProviderSet listProviders) {
-//        if (name.endsWith(",")) name = name.substring(0, name.length()-1);
-//        return Attributers.get(listProviders, name, flags);
-//    }
 
     public static HudElement getAttributeElement(String part, Profile profile, int debugLine, ComplexData.Enabled enabled, String original) {
         if (part.startsWith("item:"))

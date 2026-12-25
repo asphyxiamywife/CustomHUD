@@ -466,8 +466,6 @@ public class Attributers {
     public static final Attributer CHAT_MESSAGE = (pid, sup, name, flags, context) -> switch (name) {
         case "type" -> new Str(sup, CHAT_MESSAGE_TYPE);
         case "text" -> new Tex(sup, CHAT_MESSAGE_TEXT);
-//        case "player" ->
-//        case "time" ->
         case "time_ago" -> new Num(sup, CHAT_MESSAGE_TIME_AGO, flags);
         default -> null;
     };
@@ -487,8 +485,6 @@ public class Attributers {
         ATTRIBUTER_MAP.put(TARGET_BLOCK_POWERS, RECEIVED_POWER);
         ATTRIBUTER_MAP.put(TARGET_FLUID_STATES, BLOCK_PROPERTY);
         ATTRIBUTER_MAP.put(TARGET_FLUID_TAGS, TAG);
-//        ATTRIBUTER_MAP.put(TARGET_BLOCK_ITEMS, ITEM);
-//        ATTRIBUTER_MAP.put(TARGET_BLOCK_COMPACT_ITEMS, ITEM);
         ATTRIBUTER_MAP.put(PLAYER_ATTRIBUTES, ATTRIBUTE);
         ATTRIBUTER_MAP.put(TARGET_ENTITY_ATTRIBUTES, ATTRIBUTE);
         ATTRIBUTER_MAP.put(HOOKED_ENTITY_ATTRIBUTES, ATTRIBUTE);
