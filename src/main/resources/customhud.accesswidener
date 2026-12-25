@@ -1,5 +1,6 @@
 accessWidener	v1	official
 accessible	class	net/minecraft/client/Options$FieldAccess
+accessible	field	net/minecraft/client/OptionInstance	toString	Ljava/util/function/Function;
 extendable	method	net/minecraft/client/gui/components/AbstractSelectionList	getEntryAtPosition	(DD)Lnet/minecraft/client/gui/components/AbstractSelectionList$Entry;
 accessible	field	net/minecraft/world/entity/projectile/FishingHook	DATA_BITING	Lnet/minecraft/network/syncher/EntityDataAccessor;
 accessible	method	net/minecraft/world/entity/projectile/FishingHook	calculateOpenWater	(Lnet/minecraft/core/BlockPos;)Z
