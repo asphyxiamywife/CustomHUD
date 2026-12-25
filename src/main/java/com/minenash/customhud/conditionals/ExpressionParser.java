@@ -41,8 +41,11 @@ public class ExpressionParser {
             CustomHud.logInDebugMode("");
             return c;
         }
-        catch (ErrorException e) {
-            Errors.addError(profile.name, debugLine, source, e.type, e.context);
+        catch (ErrorException | RuntimeException e) {
+            if (e instanceof ErrorException error)
+                Errors.addError(profile.name, debugLine, source, error.type, error.context);
+            else
+                Errors.addError(profile.name, debugLine, source, ErrorType.MALFORMED_CONDITIONAL, input);
             CustomHud.logInDebugMode("[Line: " + debugLine + "] Conditional Couldn't Be Parsed: " + e.getMessage());
             CustomHud.logInDebugMode("Input: \"{" + input + "}\"");
             return forCondition ? new Operation.Literal(1) : new Operation.Literal(0);

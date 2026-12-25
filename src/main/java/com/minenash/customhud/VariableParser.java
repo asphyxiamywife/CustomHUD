@@ -78,7 +78,7 @@ public class VariableParser {
     private static final Pattern TEXTURE_ICON_PATTERN = Pattern.compile("((?:[a-z0-9/._-]+:)?[a-z0-9/._-]+(?:(?:[a-z0-9/._ -]*(?:-(?:sh|shift)(?:-?\\d+)(,(?:-?\\d+))?)[a-z0-9/._ -]*)|(?:[a-z0-9/._ -]*)))(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?(?:,([^,]*))?");
 
     private static final Pattern HEX_COLOR_VARIABLE_PATTERN = Pattern.compile("&\\{(?:0x|#)?([0-9a-fA-F]{3,8})}");
-    private static final Pattern EXPRESSION_WITH_PRECISION = Pattern.compile("\\$(?:(\\d+) *,)?(.*)");
+    private static final Pattern EXPRESSION_WITH_PRECISION = Pattern.compile("\\$(?:(\\d{1,3}) *,)?(.*)");
     private static final Pattern LEGACY_SLOT_ICON_PATTERN = Pattern.compile("textures/item/empty_(?:armor_)?slot_(\\w+)\\.png");
     private static final Pattern ITEM_VARIABLE_PATTERN = Pattern.compile("([\\w.-]*)(?::?([\\w.: /|-]*))?.*");
     private static final Pattern ID_PATH_PATTERN = Pattern.compile("([^ :]+)(:?)(.*)");
@@ -340,16 +340,10 @@ public class VariableParser {
         }
 
         if (part.startsWith("$")) {
-            try {
-                Matcher matcher = EXPRESSION_WITH_PRECISION.matcher(part);
-                matcher.matches();
-                int precision = matcher.group(1) == null ? -1 : Integer.parseInt(matcher.group(1));
-                return new ExpressionElement( ExpressionParser.parseExpression(matcher.group(2), original, profile, debugLine, enabled, listProviders, false), precision );
-            }
-            catch (Exception e) {
-                CustomHud.LOGGER.catching(e);
-                return null;
-            }
+            Matcher matcher = EXPRESSION_WITH_PRECISION.matcher(part);
+            matcher.matches();
+            int precision = matcher.group(1) == null ? -1 : Integer.parseInt(matcher.group(1));
+            return new ExpressionElement( ExpressionParser.parseExpression(matcher.group(2), original, profile, debugLine, enabled, listProviders, false), precision );
         }
 
         HudElement el = CustomHudRegistry.get(part, new ParseContext(profile, debugLine, enabled, listProviders));
