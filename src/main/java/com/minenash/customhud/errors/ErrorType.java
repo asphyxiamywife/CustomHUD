@@ -77,7 +77,7 @@ public enum ErrorType {
     UNKNOWN_KEY("WIP", "references/v4_wip", "Invalid key name: §e"),
     GIZMO_NO_WORK("WIP", "references/v4_wip", "{gizmo} no longer works, enable §e3d_crosshair§r in Debug Options (F3 + F6) instead"),
 
-    REQUIRES_MODMENU ("Get Mod Menu", "https://modrinth.com/mod/modmenu", "Requires the mod §aMod Menu");
+    REQUIRES_MODMENU ("Get Mod Menu", "https://modrinth.com/mod/modmenu", "Requires the mod §aMod Menu", true);
 
     public final String message;
     public final MutableComponent linkText;
