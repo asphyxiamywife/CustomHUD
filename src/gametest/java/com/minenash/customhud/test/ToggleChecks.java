@@ -39,6 +39,7 @@ final class ToggleChecks {
             context.runOnClient(client -> KeyMapping.resetMapping());
             pressAndExpect(context, "{toggle:named} after remapping", named, InputConstants.KEY_K, false, true);
             modifierHeldForLessThanATick(context, named);
+            pressedTogetherWithAProfileKey(context, profile, named);
 
             context.getInput().pressKey(InputConstants.MOUSE_BUTTON_4);
             context.waitTicks(3);
@@ -69,6 +70,28 @@ final class ToggleChecks {
         context.runOnClient(client -> {
             check(!toggle.getValue(), "A quick press of Shift+K was ignored");
             toggle.modifier.setKey(InputConstants.UNKNOWN);
+        });
+    }
+
+    private static void pressedTogetherWithAProfileKey(ClientGameTestContext context, Profile profile, Toggle toggle) {
+        Profile other = context.computeOnClient(client -> {
+            Profile added = ProfileFixtures.parseText("Without toggles", "Text");
+            added.keyBinding.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_L));
+            ProfileManager.add(added);
+            return added;
+        });
+        for (int key : new int[]{InputConstants.KEY_K, InputConstants.KEY_K, InputConstants.KEY_K, InputConstants.KEY_L}) {
+            context.getInput().holdKey(key);
+            context.getInput().releaseKey(key);
+        }
+        context.waitTick();
+        context.runOnClient(client -> {
+            check(ProfileManager.getActive() == other, "The profile key did not switch profile");
+            check(toggle.getValue(), "A toggle pressed right before switching profile was not switched");
+            check(toggle.key.clickCount == 0, toggle.key.clickCount + " presses still wait for coming back to their profile");
+            ProfileManager.setActive(profile);
+            toggle.toggle();
+            ProfileManager.remove(other, false);
         });
     }
 
