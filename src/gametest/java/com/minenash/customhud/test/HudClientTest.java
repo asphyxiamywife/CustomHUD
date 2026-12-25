@@ -73,6 +73,7 @@ public final class HudClientTest implements FabricClientGameTest {
             ValueChecks.run(context, world, profiles);
             ListChecks.run(context);
             AttributeChecks.run(context);
+            context.runOnClient(ParserChecks::run);
             context.runOnClient(IconChecks::run);
             DebugShortcutChecks.run(context, world, profiles);
             KeybindChecks.run(context, profiles);
@@ -129,7 +130,7 @@ public final class HudClientTest implements FabricClientGameTest {
             check(profiles.get("HUD Test 03 - None").crosshair == Crosshairs.NONE, "None mode parsed incorrectly");
             ProfileFixtures.report(
                     "PASS: mixin audit; thirteen fixtures and bundled profiles; twelve scale combinations; "
-                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; keyboard/mouse profile keybinds; toggle keys; profile storage; renamed, replaced and deleted profile files; reversed lists; attributes and settings; icons; F1 modes; locator bar; custom fonts; world change; world/chat/pause screenshots; resource reload");
+                            + "rendered normal/debug/vanilla crosshairs; anchor/pose restoration; no override; exception cleanup; keyboard/mouse profile keybinds; toggle keys; profile storage; renamed, replaced and deleted profile files; reversed lists; attributes and settings; broken lines; icons; F1 modes; locator bar; custom fonts; world change; world/chat/pause screenshots; resource reload");
         });
     }
 }
