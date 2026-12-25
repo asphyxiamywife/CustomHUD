@@ -16,8 +16,8 @@ import java.util.function.Supplier;
 
 public class FunctionalElement implements HudElement {
 
-    @Override public String getString() { return null; }
-    @Override public Number getNumber() { return null; }
+    @Override public String getString() { return ""; }
+    @Override public Number getNumber() { return Double.NaN; }
     @Override public boolean getBoolean() { return false; }
 
     public static class ChangeTheme extends FunctionalElement {
@@ -40,7 +40,7 @@ public class FunctionalElement implements HudElement {
         public ChangeFormattingFromElement(HudElement element) {super(null); this.element = element; }
         public CHFormatting getFormatting() {
             Number color = element.getNumber();
-            return color == null ? null : new CHFormatting().color(color.intValue(), mask(color.intValue()));
+            return color == null || !Double.isFinite(color.doubleValue()) ? null : new CHFormatting().color(color.intValue(), mask(color.intValue()));
         }
     }
 
@@ -97,12 +97,18 @@ public class FunctionalElement implements HudElement {
     public static class CreateListElement extends FunctionalElement {
         public final ListProviderSet.Entry entry;
         public final Attributers.Attributer attributer;
-        public HudElement attribute;
         public CreateListElement(Supplier<?> supplier, Function<?,List<?>> function, Attributers.Attributer attributer, Flags flags) {
             String prefix = flags.listPrefix.isEmpty() ? Attributers.DEFAULT_PREFIX.get(attributer) : flags.listPrefix;
             this.entry = new ListProviderSet.Entry(new ListProvider.ListFunctioner(supplier,function), UUID.randomUUID(), prefix, flags.reverseList);
             this.attributer = attributer;
             Attributers.ATTRIBUTER_MAP.put(entry.provider(), attributer);
+        }
+        private CreateListElement(ListProviderSet.Entry entry, Attributers.Attributer attributer) {
+            this.entry = entry;
+            this.attributer = attributer;
+        }
+        public CreateListElement withAttribute(String attribute) {
+            return new CreateListElement(entry.withAttribute(attribute), attributer);
         }
     }
 

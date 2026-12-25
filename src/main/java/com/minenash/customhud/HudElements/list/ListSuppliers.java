@@ -263,9 +263,12 @@ public class ListSuppliers {
     public static final Function<?, List<?>> MOD_BADGES = (mod) -> Arrays.asList(((Mod) mod).getBadges().toArray());
     public static final Function<?, List<?>> MOD_LICENSES = (mod) -> Arrays.asList(((Mod) mod).getLicense().toArray());
     public static final Function<?, List<?>> MOD_PARENTS = (mod) -> {
-        Mod parent = ModMenu.MODS.get(((Mod) mod).getParent());
+        Mod parent = getParent((Mod) mod);
         return parent == null ? Collections.emptyList() : Collections.singletonList(parent);
     };
+    public static Mod getParent(Mod mod) {
+        return mod.getParent() == null ? null : ModMenu.MODS.get(mod.getParent());
+    }
     public static final Function<?, List<?>> MOD_CHILDREN = (mod) -> ModMenu.PARENT_MAP.get(((Mod) mod));
 
 

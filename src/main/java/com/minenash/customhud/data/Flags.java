@@ -64,6 +64,7 @@ public class Flags {
 
         for (int i = 1; i < parts.length; i++) {
             switch (parts[i]) {
+                case "" -> {}
                 // Text
                 case "-uc", "-uppercase" -> flags.textCase = Flags.TextCase.UPPER;
                 case "-lc", "-lowercase" -> flags.textCase = Flags.TextCase.LOWER;

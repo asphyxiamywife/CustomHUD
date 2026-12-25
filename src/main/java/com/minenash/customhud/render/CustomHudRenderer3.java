@@ -9,7 +9,6 @@ import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.interfaces.MultiElement;
 import com.minenash.customhud.HudElements.text.TextElement;
 import com.minenash.customhud.ProfileManager;
-import com.minenash.customhud.complex.ListManager;
 import com.minenash.customhud.data.*;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -151,7 +150,7 @@ public class CustomHudRenderer3 {
                     } else if (e instanceof IconElement ie) {
                         if (e instanceof NewTextureIconElement ntie)
                             ntie.calculate();
-                        wipPieces.add(new RenderPiece(ie, ListManager.getValue(ie.getProviderID()), xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, false, theme.fitItemIconsToLine));
+                        wipPieces.add(new RenderPiece(ie, ie.getPieceValue(), xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, false, theme.fitItemIconsToLine));
                         xOffset += ie.getTextWidth();
 
                     } else if (e instanceof FunctionalElement.ChangeFormatting cfe) {
