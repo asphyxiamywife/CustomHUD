@@ -208,11 +208,14 @@ public class CustomHudRenderer3 {
         Profiler.get().push("rendering");
 
         for (RenderPiece piece : pieces) {
-            if (piece.element instanceof IconElement ie )
+            if (piece.element instanceof IconElement ie) {
+                context.pose().pushMatrix();
                 try { ie.extractRenderState(context, piece); }
-                catch (Exception e){
+                catch (Exception e) {
                     CustomHud.LOGGER.catching(e);
                 }
+                finally { context.pose().popMatrix(); }
+            }
             else if (piece.element instanceof Component text)
                 context.text(client.font, text, piece.x, piece.shiftTextUpOrFitItemIcon ? piece.y - 1 : piece.y, piece.color, piece.shadow);
 
