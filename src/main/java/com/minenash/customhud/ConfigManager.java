@@ -89,10 +89,6 @@ public class ConfigManager {
     }
 
     public static void read(JsonObject json) {
-        JsonElement lastVersion = json.get("latestKnownVersion");
-        if (lastVersion != null)
-            UpdateChecker.latestKnownVersion = lastVersion.getAsString().split("\\.");
-
         if (!json.has("configVersion")) {
             readV1AndConvert(json);
             return;
@@ -144,9 +140,6 @@ public class ConfigManager {
     public static void readV3(JsonObject json) {
         CustomHud.readProfiles();
         readProfiles = true;
-        JsonElement lastVersion = json.get("latestKnownVersion");
-        if (lastVersion != null)
-            UpdateChecker.latestKnownVersion = lastVersion.getAsString().split("\\.");
 
         var profiles = ProfileManager.getProfiles().stream().collect(Collectors.toMap(p -> p.name, p -> p));
 
@@ -245,7 +238,6 @@ public class ConfigManager {
         config.addProperty("enabled", ProfileManager.enabled);
         Profile selected = ProfileManager.getSelected();
         config.addProperty("activeProfileName", selected == null ? "" : selected.name);
-        config.addProperty("latestKnownVersion", UpdateChecker.getLatestKnownVersionAsString());
 
         JsonArray profiles = new JsonArray();
         for (Profile profile : ProfileManager.getProfiles()) {

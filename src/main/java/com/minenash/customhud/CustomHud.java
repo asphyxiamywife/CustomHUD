@@ -62,7 +62,6 @@ public class CustomHud implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-//		UpdateChecker.check();
 
 		VanillaHudIntegration.register();
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> delayedInitialize());
@@ -73,8 +72,6 @@ public class CustomHud implements ModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(CustomHud::onTick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-			if (UpdateChecker.updateMessage != null)
-				client.gui.chatListener().handleSystemMessage(UpdateChecker.updateMessage, false);
 			EstimatedTick.reset();
 
 			var profile = ProfileManager.getActive();
