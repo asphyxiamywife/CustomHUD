@@ -59,7 +59,7 @@ public enum ErrorType {
     UNKNOWN_KEYBIND("Settings", "references/settings", "Unknown Keybind: §e"),
     UNKNOWN_SOUND_CATEGORY ("Settings", "references/settings", "Unknown Sound Category: §e"),
 
-    LIST_NOT_STARTED ("WIP", "references/v4_wip", "No =for: §olist§r= to end"),
+    LIST_NOT_STARTED ("WIP", "references/v4_wip", "No =for: §olist§r= to "),
     LIST_NOT_ENDED ("WIP", "references/v4_wip", "Missing =endfor="),
     CONDITIONAL_NOT_STARTED ("Conditionals", "conditionals", "No =if: §ocond§r= to "),
     CONDITIONAL_NOT_ENDED ("Conditionals", "conditionals", "Missing =endif="),
