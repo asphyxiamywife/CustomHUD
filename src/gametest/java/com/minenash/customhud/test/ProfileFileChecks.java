@@ -42,6 +42,7 @@ final class ProfileFileChecks {
             replacedByAnotherFile(context);
             createdInGame(context);
             openListFollowsTheFolder(context);
+            changingTheCaseOfAName(context);
             typingANewName(context);
             refreshingWhileTyping(context);
             openScreensKeepTheirProfile(context);
@@ -89,6 +90,20 @@ final class ProfileFileChecks {
         } finally {
             removeAll("Rename ");
         }
+    }
+
+    private static void changingTheCaseOfAName(ClientGameTestContext context) {
+        context.runOnClient(client -> ProfileManager.rename(ProfileFixtures.install("Watched case", "Text"), "Watched CASE"));
+        addProfile(context, "Watched marker");
+        context.runOnClient(client -> {
+            checkProfiles("Watched CASE", "Watched marker");
+            rename("Watched CASE", "Watched case");
+        });
+        context.waitFor(client -> ProfileManager.find("Watched case") != null && ProfileManager.find("Watched CASE") == null, WATCHER_TIMEOUT);
+        context.runOnClient(client -> {
+            checkProfiles("Watched case", "Watched marker");
+            removeAll("Watched ");
+        });
     }
 
     private static void typingANewName(ClientGameTestContext context) {
@@ -316,6 +331,17 @@ final class ProfileFileChecks {
         context.waitTick();
     }
 
+    private static void checkProfiles(String... expected) {
+        List<String> loaded = ProfileManager.getProfiles().stream().map(profile -> profile.name).filter(name -> name.startsWith("Watched ")).sorted().toList();
+        check(loaded.equals(List.of(expected)), "Expected the profiles " + List.of(expected) + " instead of " + loaded);
+        try (var files = Files.list(CustomHud.PROFILE_FOLDER)) {
+            List<String> names = files.map(file -> file.getFileName().toString()).filter(name -> name.startsWith("Watched ")).sorted().toList();
+            check(names.equals(loaded.stream().map(name -> name + ".txt").toList()), "The profiles " + loaded + " have the files " + names);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private static boolean exists(String name) {
         return Files.exists(ProfileFixtures.installedPath(name));
     }
@@ -325,6 +351,14 @@ final class ProfileFileChecks {
             Path replacement = Files.writeString(CustomHud.PROFILE_FOLDER.resolve(name + ".tmp"), text);
             setModified(replacement);
             Files.move(replacement, ProfileFixtures.installedPath(name), StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void rename(String name, String newName) {
+        try {
+            Files.move(ProfileFixtures.installedPath(name), ProfileFixtures.installedPath(newName), StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -11,11 +11,13 @@ import net.minecraft.util.Util;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
 
@@ -98,6 +100,16 @@ public class ProfileManager {
         return null;
     }
 
+    // On macOS and Windows, a path in other case also leads to the file, so only the folder's own list tells its real name.
+    public static boolean hasFile(String name) {
+        try (Stream<Path> files = Files.list(CustomHud.PROFILE_FOLDER)) {
+            return files.anyMatch(file -> file.getFileName().toString().equals(name + ".txt"));
+        } catch (IOException e) {
+            CustomHud.LOGGER.catching(e);
+            return true;
+        }
+    }
+
     public static boolean consumeCreatedInGame(String name) {
         return createdInGame.remove(name);
     }
@@ -136,7 +148,10 @@ public class ProfileManager {
         Path oldPath = CustomHud.PROFILE_FOLDER.resolve(profile.name + ".txt");
         try {
             Path newPath = CustomHud.PROFILE_FOLDER.resolve(name + ".txt");
-            Files.move(oldPath,newPath);
+            Files.move(oldPath, newPath);
+            // On macOS and Windows, a normal move to the same name in other case succeeds without renaming the file.
+            if (!hasFile(name))
+                Files.move(oldPath, newPath, StandardCopyOption.ATOMIC_MOVE);
             Errors.moveErrors(profile.name, name);
             profile.name = name;
             createdInGame.add(name);
