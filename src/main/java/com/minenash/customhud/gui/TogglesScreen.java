@@ -49,6 +49,7 @@ public class TogglesScreen extends Screen {
     }
 
     public void init() {
+        selectedKeybind = null;
         this.listWidget = new ToggleListWidget(profile);
         this.addWidget(listWidget);
 
