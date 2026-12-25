@@ -20,6 +20,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.WatchService;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
 
@@ -37,6 +38,7 @@ final class ProfileFileChecks {
             openingTheListKeepsLongNames();
         });
         reloadingResourcesUpdatesOpenScreens(context);
+        playingWithoutAWatcher(context);
         context.runOnClient(client -> ProfileFixtures.watchProfiles());
         try {
             deletedBeforeBeingNoticed(context);
@@ -124,6 +126,16 @@ final class ProfileFileChecks {
             context.setScreen(() -> null);
             context.runOnClient(client -> removeAll("Watched "));
         }
+    }
+
+    private static void playingWithoutAWatcher(ClientGameTestContext context) {
+        WatchService watcher = context.computeOnClient(client -> {
+            WatchService previous = CustomHud.profileWatcher;
+            CustomHud.profileWatcher = null;
+            return previous;
+        });
+        context.waitTicks(2);
+        context.runOnClient(client -> CustomHud.profileWatcher = watcher);
     }
 
     private static void changingTheCaseOfAName(ClientGameTestContext context) {
