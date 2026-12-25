@@ -2,10 +2,12 @@ package com.minenash.customhud.test;
 
 import com.minenash.customhud.HudElements.RomanNumeralElement;
 import com.minenash.customhud.HudElements.SettingsElement;
+import com.minenash.customhud.HudElements.icon.IconElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
 import com.minenash.customhud.HudElements.list.AttributeHelpers;
 import com.minenash.customhud.HudElements.list.ListProviderSet;
 import com.minenash.customhud.HudElements.supplier.NumberSupplierElement;
+import com.minenash.customhud.HudElements.supplier.StringSupplierElement;
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.VariableParser;
 import com.minenash.customhud.complex.ComplexData;
@@ -14,15 +16,23 @@ import com.minenash.customhud.data.HudTheme;
 import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.errors.Errors;
+import com.minenash.customhud.registry.CustomHudRegistry;
 import com.minenash.customhud.render.CustomHudRenderer3;
+import com.terraformersmc.modmenu.ModMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.scores.ScoreHolder;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+
+import java.util.List;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -34,6 +44,13 @@ final class AttributeChecks {
     static void run(ClientGameTestContext context) {
         context.runOnClient(client -> {
             enchantments(client);
+            listAttributes(client);
+            playerTeam(client);
+            registeredLists(client);
+            objectiveScores(client);
+            loops(client);
+            iconsAreNotNumbers(client);
+            parentMod();
             durability(client);
             namespaces();
             bossBars();
@@ -54,10 +71,7 @@ final class AttributeChecks {
     }
 
     private static void enchantments(Minecraft client) {
-        ItemStack original = client.player.getMainHandItem();
-        ItemStack sword = original.copy();
-        sword.enchant(client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
-        client.player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        ItemStack original = holdSharpSword(client);
         try {
             for (String enchantment : new String[]{"sharpness", "minecraft:sharpness"}) {
                 String prefix = "item:main:enchant:" + enchantment + ":";
@@ -77,6 +91,147 @@ final class AttributeChecks {
         } finally {
             client.player.setItemInHand(InteractionHand.MAIN_HAND, original);
         }
+    }
+
+    private static ItemStack holdSharpSword(Minecraft client) {
+        ItemStack original = client.player.getMainHandItem();
+        ItemStack sword = original.copy();
+        sword.enchant(client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
+        client.player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        return original;
+    }
+
+    private static void listAttributes(Minecraft client) {
+        ItemStack original = holdSharpSword(client);
+        try {
+            expectLine(client, "{hotbar_items, \"{i:enchants.id}{enchants.id} \"}", "11 00 00 00 00 00 00 00 00 ");
+            expectLine(client, "{hotbar_items, \"{i:id}\", i:enchants.id has \"minecraft:sharpness\"}", "minecraft:diamond_sword");
+            expectLine(client, "before \n=for: hotbar_items=\n=for: i:enchants.id=\n{e:name} \n=endfor=\n=endfor=\nafter", "before Sharpness after");
+            for (String list : new String[]{"item:main:enchants.name", "hotbar_items.name", "attribute:attack_damage:modifiers.op_name", "effects.name"}) {
+                expectLine(client, "{{" + list + " has \"nothing\", \"yes\", \"no\"}}", "no");
+                expect(list, value(list.substring(0, list.lastIndexOf('.'))).getString());
+            }
+            expectLine(client, "{{item:main:enchants.name has \"Sharpness\", \"yes\", \"no\"}}", "yes");
+            expectLine(client, "{{hotbar_items.id has \"minecraft:cobblestone\", \"yes\", \"no\"}}", "yes");
+            expectLine(client, "{{hotbar_items.enchant:sharpness:num has 3, \"yes\", \"no\"}}", "yes");
+            expectLine(client, "{hotbar_items, \"{i:enchants.id -pre:a, \"{a:name}\"}\"}", "Sharpness");
+            expectLine(client, "{hotbar_items, \"{i:enchants, '{e:name}'}\"}", "Sharpness");
+            for (String attribute : new String[]{"exit", "continue", "icon"}) {
+                expectLine(client, "{{hotbar_items." + attribute + " has 1, \"yes\", \"no\"}}", "no");
+                expectLine(client, "{hotbar_items, \"{{i:" + attribute + " = 1, \"yes\", \"no\"}}\"}", "no".repeat(9));
+            }
+            expect("hotbar_items.id  -r", "9");
+            expectLine(client, "{item:main:enchants  -r, \"{e:num  -p1}\"}", "3.0");
+            expectLine(client, "{hotbar_items, \"{i:enchants  -r, '{e:name}'}\"}", "Sharpness");
+            expectLine(client, "=for: hotbar_items=\n=for: i:enchants  -r=\n{e:name}\n=endfor=\n=endfor=", "Sharpness");
+            for (String list : new String[]{"target_villager_offers", "target_villager_offers.result:id", "score:.BedrockPlayer", "itag:mymod:foo.bar"})
+                expect(list, "0");
+            expectError("item:main:enchants.nmae", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
+            expectError("hotbar_items.enchants", ErrorType.UNKNOWN_ATTRIBUTE, "enchants");
+        } finally {
+            client.player.setItemInHand(InteractionHand.MAIN_HAND, original);
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void playerTeam(Minecraft client) {
+        for (String list : new String[]{"pteam:members", "team:customhud:members", "objective:customhud:scores", "player:Nobody:team:members", "player:Nobody:team:members.member"})
+            expect(list, "0");
+        var scoreboard = client.level.getScoreboard();
+        var team = scoreboard.addPlayerTeam("customhud");
+        try {
+            scoreboard.addPlayerToTeam(client.player.getScoreboardName(), team);
+            expect("pteam:id", "customhud");
+            expect("pteam:members", "1");
+            String name = client.player.getScoreboardName();
+            expectLine(client, "{pteam:members, \"<{member}>\"}", "<" + name + ">");
+            expectLine(client, "=for: pteam:members=\n<{member}>\n=endfor=", "<" + name + ">");
+            for (String list : new String[]{"pteam:members", "pteam:members.member"}) {
+                expectLine(client, "{{" + list + " has \"" + name + "\", \"yes\", \"no\"}}", "yes");
+                expectLine(client, "{{" + list + " has \"nobody\", \"yes\", \"no\"}}", "no");
+            }
+            expectLine(client, "{{players.team:id has \"customhud\", \"yes\", \"no\"}}", "yes");
+            expectError("pteam:nmae", ErrorType.UNKNOWN_TEAM_METHOD, "nmae");
+        } finally {
+            scoreboard.removePlayerTeam(team);
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void loops(Minecraft client) {
+        try {
+            expect("loop[0.5,3.5]", "3");
+            expect("loop[0, 5].value", "5");
+            expect("loop[0,3], \"{loop:value}\"", "012");
+            for (String empty : new String[]{"loop[0,2,0]", "loop[0,2,-1]", "loop[1/0]", "loop[0,2,0/0]"})
+                expect(empty, "0");
+            expectLine(client, "{loop[3] -r, \"{loop:value}\"}", "210");
+            expectLine(client, "{hotbar_items -pre:loop1, \"{loop1:id}\", loop1:count > 1}", "minecraft:cobblestone");
+            for (String loop : new String[]{"loop[0,3].value", "loop[0, 3].value", "loop[ 0, loop[ 3 ] ].value"}) {
+                expectLine(client, "{{" + loop + " has 2, \"yes\", \"no\"}}", "yes");
+                expectLine(client, "{{" + loop + " has 9, \"yes\", \"no\"}}", "no");
+            }
+            expectError("loop[0, 5].bad", ErrorType.UNKNOWN_ATTRIBUTE, "bad");
+            expectError("loop[5]value", ErrorType.MALFORMED_LOOP, "value");
+        } finally {
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void iconsAreNotNumbers(Minecraft client) {
+        try {
+            for (int number : new int[]{0, 1})
+                expectLine(client, "{{players.head has " + number + ", \"yes\", \"no\"}}", "no");
+            expectLine(client, "{$player_head ?? 5}", "5");
+            ProfileManager.setActive(ProfileFixtures.parseText("Icon color", "§l&{player_head}X"));
+            var text = HudText.extract(client);
+            check(text.size() == 1 && text.getFirst().styles().stream().allMatch(Style::isBold), "Using an icon as a color changed the formatting: " + text);
+        } finally {
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void objectiveScores(Minecraft client) {
+        var scoreboard = AttributeHelpers.scoreboard();
+        var objective = scoreboard.addObjective("customhud", ObjectiveCriteria.DUMMY, Component.literal("Test"), ObjectiveCriteria.RenderType.INTEGER, false, null);
+        try {
+            scoreboard.getOrCreatePlayerScore(client.player, objective).set(7);
+            scoreboard.getOrCreatePlayerScore(ScoreHolder.forNameOnly("offline"), objective).set(9);
+            String player = client.player.getScoreboardName();
+            expectLine(client, "{objectives, \"{o:online_scores, '{os:name} {os:value}'}\", o:id = \"customhud\"}", player + " 7");
+            expectLine(client, "=for: objectives, o:id = \"customhud\"=\n=for: o:online_scores=\n{os:name} {os:value}\n=endfor=\n=endfor=", player + " 7");
+        } finally {
+            scoreboard.removeObjective(objective);
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void registeredLists(Minecraft client) {
+        for (String name : new String[]{"customhud.test_list", "loopers.items"})
+            registeredList(client, name);
+    }
+
+    private static void registeredList(Minecraft client, String name) {
+        CustomHudRegistry.registerList(name, "test", () -> List.of("first", "second"),
+                (_, value, attribute, _, _) -> attribute.equals("value") ? new StringSupplierElement(() -> (String) value.get()) : null);
+        try {
+            expect(name, "2");
+            expectLine(client, "{" + name + " -r, \"{test:value} \"}", "second first ");
+            expectLine(client, "{{" + name + ".value has \"second\", \"yes\", \"no\"}}", "yes");
+            expectError(name + ".vlaue", ErrorType.UNKNOWN_ATTRIBUTE, "vlaue");
+        } finally {
+            CustomHudRegistry.unregisterList(name);
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void parentMod() {
+        var icon = (IconElement) value("mod:fabric-lifecycle-events-v1:parent:icon");
+        check(icon.getPieceValue() == ModMenu.MODS.get("fabric-api"), "The icon of the parent mod belongs to " + icon.getPieceValue());
+        expect("mod:fabric-lifecycle-events-v1:parent:id", "fabric-api");
+        expect("mod:fabric-api:parent:id", "-");
+        for (String list : new String[]{"mod:fabric-api:parent", "mod:fabric-api:parent:children"})
+            expect(list, "0");
     }
 
     private static void durability(Minecraft client) {
@@ -154,6 +309,7 @@ final class AttributeChecks {
 
     private static void expectLine(Minecraft client, String profile, String expected) {
         String actual = HudText.extractLine(client, profile);
+        check(!Errors.hasErrors("Single line"), profile + " has errors: " + Errors.getErrors("Single line"));
         check(actual.equals(expected), profile + ": expected " + expected + ", got " + actual);
     }
 

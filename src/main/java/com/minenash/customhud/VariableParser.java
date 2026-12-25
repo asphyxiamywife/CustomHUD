@@ -103,7 +103,6 @@ public class VariableParser {
     private static final Pattern ITEM_VARIABLE_PATTERN = Pattern.compile("([\\w.-]*)(?::?([\\w.: /|-]*))?.*");
     private static final Pattern ID_PATH_PATTERN = Pattern.compile("([^ :]+)(:?)(.*)");
     private static final Pattern SPACE_STR_PATTERN = Pattern.compile("\"(.*)\"");
-    private static final Pattern IS_LIST_PATTERN = Pattern.compile("([\\w\\s:-]+),\\s*\".*");
     private static final Pattern VELOCITY_PATTERN = Pattern.compile("(_[xyz]{1,3})?(_kph|_mph)?");
 
     public static List<HudElement> addElements(String str, Profile profile, int debugLine, ComplexData.Enabled enabled, boolean line, ListProviderSet listProviders) {
@@ -368,8 +367,9 @@ public class VariableParser {
         if (el != null)
             return el;
 
+        List<String> listParts = partitionConditional(part);
         if (listProviders.isEmpty() || !(part.startsWith("scores") && part.contains(","))) { //Fixes naming conflict
-            HudElement he = getListSupplierElements(part, profile, debugLine, enabled, original, listProviders);
+            HudElement he = getListSupplierElements(listParts, profile, debugLine, enabled, original, listProviders);
             if (he instanceof IgnoreErrorElement) return null;
             if (he != null) return he;
         }
@@ -380,7 +380,7 @@ public class VariableParser {
             if (el instanceof IgnoreErrorElement)
                 return null;
             if (el instanceof FunctionalElement.CreateListElement cle)
-                return listElement(cle.entry, part, part.indexOf(','), profile, debugLine, enabled, original, listProviders);
+                return listElement(cle.entry, listParts, profile, debugLine, enabled, original, listProviders);
             return el;
         }
 
@@ -567,7 +567,7 @@ public class VariableParser {
             return Flags.wrap(new NumberSupplierElement(NumberSupplierElement.of(() -> tracker.velocity * conversion, 1 ), flags), flags);
         }
 
-        el = listOnlyElement(part, profile, debugLine, enabled, original, listProviders, (p) -> {
+        el = listOnlyElement(listParts, profile, debugLine, enabled, original, listProviders, (p) -> {
             int collinIndex = p.indexOf(':');
             if (collinIndex == -1) return null;
             String value = p.substring(collinIndex+1);
@@ -592,16 +592,14 @@ public class VariableParser {
             return el;
 
 
-        Matcher matcher = IS_LIST_PATTERN.matcher(part);
-        String[] flagParts = (matcher.matches() ? matcher.group(1) : part).split(" ");
+        boolean hasFormat = listParts.size() > 1 && listParts.get(1).trim().matches("[\"'].*");
+        String[] flagParts = (hasFormat ? listParts.get(0) : part).split(" ");
         part = flagParts[0];
         Flags flags = Flags.parse(profile.name, debugLine, flagParts);
         if (!listProviders.isEmpty()) {
             HudElement element = Attributers.getFromPrefix(listProviders, part, flags, profile, debugLine );
-            if (element instanceof FunctionalElement.CreateListElement cle) {
-                String p = original.substring(1, original.length() - 1);
-                return listElement(cle.entry, p, p.indexOf(','), profile, debugLine, enabled, original, listProviders);
-            }
+            if (element instanceof FunctionalElement.CreateListElement cle)
+                return listElement(cle.entry, listParts, profile, debugLine, enabled, original, listProviders);
             if (element != null)
                 return Flags.wrap(element, flags);
         }
@@ -661,21 +659,6 @@ public class VariableParser {
             }
             Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_STATISTIC, stat);
             return null;
-        }
-
-        if (part.startsWith("pteam:") || part.startsWith("player_team:")) {
-            String method = part.substring(part.indexOf(':')+1);
-            int dotIndex = method.lastIndexOf('.');
-            if (dotIndex != -1)
-                method = method.substring(0, dotIndex);
-            HudElement element = ATTRIBUTER_MAP.get(TEAMS).get(null, () -> CLIENT.player.getTeam(), method, flags, null );
-            if (element instanceof CreateListElement cle) {
-                String attr = dotIndex == -1 ? "" : flagParts[0].substring(dotIndex + 1);
-                cle.attribute = Attributers.get(new ListProviderSet().with(cle.entry), attr, new Flags(), profile, debugLine);
-            }
-            if (element == null)
-                Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE_METHOD, method);
-            return element;
         }
 
         if (part.startsWith("itemcount:") || part.startsWith("itemcount_icon:")) {
@@ -865,10 +848,8 @@ public class VariableParser {
             return Flags.wrap(element, flags);
 
         element = Attributers.get(listProviders, part, flags, profile, debugLine);
-        if (element instanceof FunctionalElement.CreateListElement cle) {
-            String p = original.substring(1, original.length() - 1);
-            return listElement(cle.entry, p, p.indexOf(','), profile, debugLine, enabled, original, listProviders);
-        }
+        if (element instanceof FunctionalElement.CreateListElement cle)
+            return listElement(cle.entry, listParts, profile, debugLine, enabled, original, listProviders);
         if (element != null)
             return Flags.wrap(element, flags);
 
@@ -1407,93 +1388,48 @@ public class VariableParser {
 
 
 
-    private static HudElement getListSupplierElements(String part, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
-        List<String> parts = partitionConditional(part);
+    private static HudElement getListSupplierElements(List<String> parts, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
         if (parts.isEmpty()) {
             Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_SLOT, "WHY U EMPTY");
             return null;
         }
-
-        String[] flagParts = parts.get(0).split(" ");
-//        Flags flags = part.endsWith(",") ? new Flags() : Flags.parse(profile.name, debugLine, flagParts);
-
-        String providerName = flagParts[0];
-
-        int dotIndex = providerName.indexOf('.');
-        if (dotIndex != -1)
-            providerName = providerName.substring(0, dotIndex);
 
         ListProviderSet.Entry provider = getListProvider(parts.get(0), profile, debugLine, enabled, original, listProviders);
 
         if (provider == null)
             return null;
 
-        listProviders = listProviders.with(provider);
-
         if (provider.provider() == ListProvider.REGUIRES_MODMENU) {
             Errors.addError(profile.name, debugLine, original, ErrorType.REQUIRES_MODMENU, "");
             return new FunctionalElement.IgnoreErrorElement();
         }
-        if (parts.size() == 1) {
-            String attr = dotIndex == -1 ? "" : parts.get(0).substring(dotIndex+1);
-            HudElement attribute = Attributers.get(listProviders, attr, new Flags(), profile, debugLine);
-            if (attribute == null)
-                Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, attr);
-            return new ListCountElement(provider, attribute);
-        }
-
-
-        String format = parts.get(1).trim();
-        if (!inQuotes(format)) {
-            Errors.addError(profile.name, debugLine, original, ErrorType.MALFORMED_LIST, "format part not in quotations");
-            return null;
-        }
-        format = format.substring(1, format.length()-1);
-        CustomHud.logInDebugMode("Format: " + format);
-
-        Operation operation = null;
-        String seperator = "";
-
-        if (parts.size() > 2) {
-            if ( parts.size() > 3 ) {
-                operation = ExpressionParser.parseExpression(parts.get(3), original, profile, debugLine, enabled, listProviders, true);
-                CustomHud.logInDebugMode( "Filter:");
-                operation.printTree(2);
-            }
-
-            String sep = parts.get(2).trim();
-
-            if (inQuotes(sep)) {
-                seperator = sep.substring(1, sep.length()-1);
-                CustomHud.logInDebugMode("Separator: " + sep);
-            }
-            else if ( parts.size() == 3 ) {
-                operation = ExpressionParser.parseExpression(parts.get(2), original, profile, debugLine, enabled, listProviders, true);
-                CustomHud.logInDebugMode( "Filter:");
-                operation.printTree(2);
-            }
-            else {
-                Errors.addError(profile.name, debugLine, original, ErrorType.MALFORMED_LIST, "separator part not in quotations");
-                return new IgnoreErrorElement();
-            }
-
-        }
-
-        return new ListElement(provider.provider(), provider.id(),
-                addElements(format, profile, debugLine, enabled, false, listProviders),
-                addElements(seperator, profile, debugLine, enabled, false, listProviders), operation, false, provider.reverse());
+        return listElement(provider, parts, profile, debugLine, enabled, original, listProviders);
     }
 
     public static ListProviderSet.Entry getListProvider(String variable, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
         variable = variable.trim();
 
-        if (variable.startsWith("loop"))
+        if (variable.matches("loop([ \\[].*)?"))
             return getLoopProvider(variable, profile, debugLine, enabled, original, listProviders);
 
-        String[] flagParts = variable.split(" ");
-        variable = flagParts[0];
+        String[] flagParts = variable.split(" +");
+        String name = flagParts[0];
+        String attribute = "";
+        ListProvider provider = getListProvider(name, profile, enabled);
+        for (int dot = name.lastIndexOf('.'); provider == null && dot != -1; dot = name.lastIndexOf('.', dot - 1)) {
+            provider = getListProvider(name.substring(0, dot), profile, enabled);
+            attribute = name.substring(dot + 1);
+        }
 
-        ListProvider provider = switch (variable) {
+        if (provider == null)
+            return null;
+
+        var flags = getPrefix(provider, flagParts, profile.name, debugLine, name);
+        return new ListProviderSet.Entry(provider, randomUUID(), flags.getA(), flags.getB(), attribute);
+    }
+
+    private static ListProvider getListProvider(String name, Profile profile, ComplexData.Enabled enabled) {
+        ListProvider provider = switch (name) {
             case "effects" -> STATUS_EFFECTS;
             case "pos_effects", "positive_effects" -> STATUS_EFFECTS_POSITIVE;
             case "neg_effects", "negative_effects" -> STATUS_EFFECTS_NEGATIVE;
@@ -1539,14 +1475,7 @@ public class VariableParser {
              default -> null;
         };
 
-        if (provider == null)
-            provider = CustomHudRegistry.getList(variable, enabled);
-
-        if (provider == null)
-            return null;
-
-        var flags = getPrefix(provider, flagParts, profile.name, debugLine, variable);
-        return new ListProviderSet.Entry(provider, randomUUID(), flags.getA(), flags.getB());
+        return provider == null ? CustomHudRegistry.getList(name, enabled) : provider;
     }
 
     public static Tuple<String,Boolean> getPrefix(ListProvider provider, String[] flagParts, String profile, int line, String part) {
@@ -1564,12 +1493,6 @@ public class VariableParser {
             }
         }
         return new Tuple<>(prefix, reversed);
-    }
-    public static boolean getReversed(String[] flagParts) {
-        for (int i = 1; i < flagParts.length; i++)
-            if (flagParts[i].equalsIgnoreCase("-r") || flagParts[i].equalsIgnoreCase("-reverse"))
-                return true;
-        return false;
     }
 
     public static ListProviderSet.Entry getLoopProvider(String variable, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
@@ -1607,23 +1530,23 @@ public class VariableParser {
             List<Number> values = new ArrayList<>();
             double end = endO.getValue();
             double step = stepO.getValue();
-            for (double i = startO.getValue(); i < end; i += step)
+            if (end == Double.POSITIVE_INFINITY)
+                return values;
+            for (double i = startO.getValue(); i < end && i + step > i; i += step)
                 values.add(i);
             return values;
         };
         ATTRIBUTER_MAP.put(provider, LOOP_ITEM);
 
-        String[] flagParts = ("loop" + argsStr.substring(endIndex+1)).split(" ");
+        String[] flagParts = argsStr.substring(endIndex+1).split(" +");
+        String attribute = "";
+        if (flagParts[0].startsWith("."))
+            attribute = flagParts[0].substring(1);
+        else if (!flagParts[0].isEmpty())
+            Errors.addError(profile.name, debugLine, original, ErrorType.MALFORMED_LOOP, flagParts[0]);
 
-        String prefix = Attributers.DEFAULT_PREFIX.get(LOOP_ITEM);
-        for (int i = 1; i < flagParts.length; i++) {
-            if (flagParts[i].startsWith("-pre:") || flagParts[i].startsWith("-prefix:"))
-                prefix = flagParts[i].substring(flagParts[i].indexOf(':')+1);
-            else
-                Errors.addError(profile.name, debugLine, variable, ErrorType.UNKNOWN_LIST_VARIABLE_FLAG, flagParts[i]);
-        }
-
-        return new ListProviderSet.Entry(provider, randomUUID(), prefix, getReversed(flagParts));
+        var flags = getPrefix(provider, flagParts, profile.name, debugLine, variable);
+        return new ListProviderSet.Entry(provider, randomUUID(), flags.getA(), flags.getB(), attribute);
     }
 
     public static HudElement barElement(boolean background, String part, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
@@ -1663,37 +1586,30 @@ public class VariableParser {
 
     }
 
-    public static HudElement listOnlyElement(String part, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders,  Function<String,ListProvider> getProvider) {
-        int commaIndex = part.indexOf(",");
-        String p = part;
-        if (commaIndex != -1)
-            p = p.substring(0, commaIndex);
-        String[] flagParts = p.split(" ");
+    public static HudElement listOnlyElement(List<String> parts, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders,  Function<String,ListProvider> getProvider) {
+        String[] flagParts = parts.get(0).split(" +");
         ListProvider provider = getProvider.apply(flagParts[0]);
         if (provider == null)
             return null;
         var flags = getPrefix(provider, flagParts, profile.name, debugLine, original);
-        return listElement( new ListProviderSet.Entry(provider, randomUUID(), flags.getA(), flags.getB()), part, commaIndex, profile, debugLine, enabled, original, listProviders);
+        return listElement( new ListProviderSet.Entry(provider, randomUUID(), flags.getA(), flags.getB()), parts, profile, debugLine, enabled, original, listProviders);
     }
 
 
-    public static HudElement listElement(ListProviderSet.Entry provider, String part, int commaIndex, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
-        if (commaIndex == -1) {
-            int dotIndex = part.indexOf('.');
-            String attr = dotIndex == -1 ? "" : part.substring(dotIndex+1);
-            HudElement attribute = Attributers.get(new ListProviderSet().with(provider), attr, new Flags(), profile, debugLine);
-            if (attribute == null)
-                Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, attr);
+    public static HudElement listElement(ListProviderSet.Entry provider, List<String> parts, Profile profile, int debugLine, ComplexData.Enabled enabled, String original, ListProviderSet listProviders) {
+        if (parts.size() == 1) {
+            HudElement attribute = Attributers.get0(provider, provider.attribute(), new Flags(), profile, debugLine);
+            if (attribute instanceof CreateListElement)
+                attribute = null;
+            if (attribute == null && !provider.attribute().isEmpty())
+                Errors.addError(profile.name, debugLine, original, ErrorType.UNKNOWN_ATTRIBUTE, provider.attribute());
             return new ListCountElement(provider, attribute);
         }
 
-        List<String> parts = partitionConditional(part);
         CustomHud.logInDebugMode("SUPPLIER");
         for (String p : parts) {
             CustomHud.logInDebugMode("`" + p + "`");
         }
-        if (parts.size() < 2)
-            return null;
 
         listProviders = listProviders.with(provider);
 
@@ -1709,31 +1625,21 @@ public class VariableParser {
         String seperator = "";
 
         if (parts.size() > 2) {
-            if ( parts.size() > 3 ) {
-                operation = ExpressionParser.parseExpression(parts.get(3), original, profile, debugLine, enabled, listProviders, true);
-                CustomHud.logInDebugMode("Filter: ");
-                operation.printTree(2);
-            }
-
             String sep = parts.get(2).trim();
-
-            if (inQuotes(sep)) {
+            boolean hasSeparator = inQuotes(sep);
+            if (hasSeparator) {
                 seperator = sep.substring(1, sep.length()-1);
                 CustomHud.logInDebugMode("Separator: " + sep);
             }
-            else if ( parts.size() == 3 ) {
-                operation = ExpressionParser.parseExpression(parts.get(2), original, profile, debugLine, enabled, listProviders, true);
-                CustomHud.logInDebugMode("Filter: ");
-                operation.printTree(2);
-            }
-            else {
+            else if (parts.size() > 3) {
                 Errors.addError(profile.name, debugLine, original, ErrorType.MALFORMED_LIST, "separator part not in quotations");
                 return new IgnoreErrorElement();
             }
 
+            int filterIndex = hasSeparator ? 3 : 2;
+            if (parts.size() > filterIndex)
+                operation = ExpressionParser.parseExpression(parts.get(filterIndex), original, profile, debugLine, enabled, listProviders, true);
         }
-
-
 
         return new ListElement(provider.provider(), provider.id(),
                 addElements(format, profile, debugLine, enabled, false, listProviders),
@@ -1786,6 +1692,10 @@ public class VariableParser {
 
         if (part.startsWith("team:"))
             return attrElement(part, src -> src, false, (team) -> () -> CLIENT.level.getScoreboard().getPlayerTeam(team),
+                    TEAM, null, ErrorType.UNKNOWN_TEAM_METHOD, profile, debugLine, enabled, original);
+
+        if (part.startsWith("pteam:") || part.startsWith("player_team:"))
+            return attrElement(part.replaceFirst(":", "::"), src -> src, false, _ -> () -> CLIENT.player.getTeam(),
                     TEAM, null, ErrorType.UNKNOWN_TEAM_METHOD, profile, debugLine, enabled, original);
 
         if (part.startsWith("objective:")) {
@@ -1875,7 +1785,7 @@ public class VariableParser {
         String[] flagParts = method.split(" ");
         Flags flags = outerFlags == null ? Flags.parse(profile.name, debugLine, flagParts) : outerFlags;
         ParseContext context = new ParseContext(profile, debugLine, enabled, null);
-        HudElement element = attributer.get(null, supplier.apply(value), flagParts[0], flags, context);
+        HudElement element = Attributers.getAttribute(attributer, null, supplier.apply(value), flagParts[0], flags, context);
 
         if (element == null) {
             Errors.addError(profile.name, debugLine, original, unknownAttribute, flagParts[0]);

@@ -15,7 +15,6 @@ import com.minenash.customhud.data.Profile;
 import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.registry.ParseContext;
 import com.minenash.customhud.render.RenderPiece;
-import com.terraformersmc.modmenu.ModMenu;
 import com.terraformersmc.modmenu.util.mod.Mod;
 import java.util.HashMap;
 import java.util.Map;
@@ -66,7 +65,7 @@ public class Attributers {
     public static final Attributer PLAYER = (pid, sup, name, flags, context) -> {
         if (name.startsWith("team:")) {
             String attr = name.substring(5);
-            Supplier sup2 = () -> ((PlayerInfo) sup.get()).getTeam();
+            Supplier sup2 = () -> sup.get() instanceof PlayerInfo player ? player.getTeam() : null;
             return TEAM2.get(pid, sup2, attr, flags, context);
         }
 
@@ -358,8 +357,8 @@ public class Attributers {
     private static Attributer MOD2;
     public static final Attributer MOD = (pid, sup, name, flags, context) -> {
         if (name.startsWith("parent:")) {
-            String attr = name.substring(9);
-            Supplier sup2 = () -> ModMenu.MODS.get( ((Mod) sup.get()).getParent() );
+            String attr = name.substring(7);
+            Supplier sup2 = () -> sup.get() instanceof Mod mod ? getParent(mod) : null;
             return MOD2.get(pid, sup2, attr, flags, context);
         }
         return switch (name) {
@@ -386,7 +385,7 @@ public class Attributers {
             case "parent" -> new CreateListElement(sup, MOD_PARENTS, MOD2, flags);
             case "children" -> new CreateListElement(sup, MOD_CHILDREN, MOD2, flags);
 
-            case "icon" -> new ModIconElement(pid, flags);
+            case "icon" -> new ModIconElement(pid, sup, flags);
             default -> null;
         };
     };
@@ -600,19 +599,17 @@ public class Attributers {
             CustomHud.LOGGER.error("[CustomHud] [FIX ME]: Attributer not in Map!");
             return null;
         }
-        String prefix = flags.listPrefix;
+        return getAttribute(attributer, finalProviderID, () -> ListManager.getValue(finalProviderID), part, flags, new ParseContext(profile, line, profile.enabled, null));
+    }
 
-        int dotIndex = part.lastIndexOf('.');
-        if (dotIndex != -1)
-            part = part.substring(0, dotIndex);
+    public static HudElement getAttribute(Attributer attributer, UUID providerID, Supplier<?> value, String name, Flags flags, ParseContext context) {
+        HudElement element = attributer.get(providerID, value, name, flags, context);
+        int dotIndex = name.indexOf('.');
+        if (element != null || dotIndex == -1)
+            return element;
 
-        ParseContext context = new ParseContext(profile, line, null, null);
-        HudElement element = attributer.get(finalProviderID, () -> ListManager.getValue(finalProviderID), part, flags, context);
-        if (element instanceof CreateListElement cle) {
-            String attr = dotIndex == -1 ? "" : part.substring(dotIndex + 1);
-            cle.attribute = Attributers.get(new ListProviderSet().with(cle.entry), attr, new Flags(), profile, line);
-        }
-        return element;
+        element = attributer.get(providerID, value, name.substring(0, dotIndex), flags, context);
+        return element instanceof CreateListElement list ? list.withAttribute(name.substring(dotIndex + 1)) : element;
     }
 
     public static String defaultPrefix(ListProvider provider) {

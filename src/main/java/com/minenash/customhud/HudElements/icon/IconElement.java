@@ -2,6 +2,7 @@ package com.minenash.customhud.HudElements.icon;
 
 import com.minenash.customhud.data.Flags;
 import com.minenash.customhud.HudElements.functional.FunctionalElement;
+import com.minenash.customhud.complex.ListManager;
 import com.minenash.customhud.render.RenderPiece;
 import org.joml.Matrix3x2fStack;
 
@@ -33,6 +34,7 @@ public abstract class IconElement extends FunctionalElement {
         return width;
     };
     public UUID getProviderID() { return providerID; }
+    public Object getPieceValue() { return ListManager.getValue(providerID); }
 
     @Override
     public String getString() {

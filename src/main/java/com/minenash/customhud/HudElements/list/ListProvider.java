@@ -18,7 +18,8 @@ public interface ListProvider {
 
     record ListFunctioner<T>(Supplier<T> supplier, Function<T,List<?>> function) implements ListProvider {
         @Override public List<?> get() {
-            return function.apply(supplier.get());
+            T value = supplier.get();
+            return value == null ? List.of() : function.apply(value);
         }
     }
 

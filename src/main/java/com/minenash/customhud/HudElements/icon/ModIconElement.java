@@ -7,6 +7,7 @@ import com.terraformersmc.modmenu.util.mod.fabric.FabricIconHandler;
 import org.joml.Matrix3x2fStack;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
@@ -17,16 +18,26 @@ public class ModIconElement extends IconElement {
 
     private static FabricIconHandler handler = new FabricIconHandler();
 
-    public ModIconElement(UUID providerID, Flags flags) {
+    private final Supplier<?> supplier;
+
+    public ModIconElement(UUID providerID, Supplier<?> supplier, Flags flags) {
         super(flags, 11);
         this.providerID = providerID;
+        this.supplier = supplier;
         handler.close();
         handler = new FabricIconHandler();
     }
 
     @Override
+    public Object getPieceValue() {
+        return supplier.get();
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         Mod mod = (Mod) piece.value;
+        if (mod == null)
+            return;
         int size = (int)(10 * scale * CLIENT.options.guiScale().get());
 
         Identifier id;
