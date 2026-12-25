@@ -30,6 +30,7 @@ public class CustomHudRegistry {
         Attributers.ATTRIBUTER_MAP.put(listProvider, attributer);
         Attributers.DEFAULT_PREFIX.put(attributer, prefix);
         listRegistry.put(name, listProvider);
+        listRegistryEnabled.remove(name);
     }
 
     public static void registerList(String name, String prefix, ListProvider listProvider, Attributers.Attributer attributer, ComplexData.Enabled enabled) {
@@ -46,6 +47,7 @@ public class CustomHudRegistry {
     public static void unregisterList(String name) {
         Attributers.ATTRIBUTER_MAP.remove(listRegistry.get(name));
         listRegistry.remove(name);
+        listRegistryEnabled.remove(name);
     }
 
     public static HudElement get(String variable, ParseContext context) {
