@@ -74,7 +74,7 @@ public class CustomHudRegistry {
         return parseRegistry.containsKey(id);
     }
     public static boolean hasList(String name) {
-        return parseRegistry.containsKey(name);
+        return listRegistry.containsKey(name);
     }
 
 
