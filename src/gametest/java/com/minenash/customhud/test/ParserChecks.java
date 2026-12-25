@@ -25,6 +25,8 @@ final class ParserChecks {
             expectReported(client, "{$1000, 1}");
             expectError(client, "{bar, -x, 1}", "-x");
             expectError(client, "== section: topright, -x ==", "-x ");
+            expectError(client, "=if: 1 > 0=\n=endfor=\nInside\n=endif=", "3", ErrorType.LIST_NOT_STARTED, "end");
+            expectError(client, "=if: 1 > 0=\n=separator=\nInside\n=endif=", "3", ErrorType.LIST_NOT_STARTED, "separate");
             colors(client);
         } finally {
             ProfileManager.setActive(null);
@@ -32,9 +34,13 @@ final class ParserChecks {
     }
 
     private static void expectError(Minecraft client, String broken, String context) {
+        expectError(client, broken, "2", ErrorType.MALFORMED_CONDITIONAL, context);
+    }
+
+    private static void expectError(Minecraft client, String broken, String line, ErrorType type, String context) {
         expectReported(client, broken);
         var errors = Errors.getErrors(NAME);
-        check(errors.size() == 1 && errors.getFirst().line().equals("2") && errors.getFirst().type() == ErrorType.MALFORMED_CONDITIONAL
+        check(errors.size() == 1 && errors.getFirst().line().equals(line) && errors.getFirst().type() == type
                 && errors.getFirst().context().equals(context), "Unexpected errors for " + broken + ": " + errors);
     }
 

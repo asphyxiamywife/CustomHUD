@@ -158,7 +158,7 @@ public class MultiLineStacker {
 
     public void forSeparator(Profile profile, int line, String source) {
         if (stack.isEmpty())
-            Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "=separator=");
+            Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "separate");
         else if (stack.peek() instanceof ListElement.MultiLineBuilder mlb)
             mlb.separatorMode();
         else {
@@ -172,14 +172,14 @@ public class MultiLineStacker {
                 }
             }
             if (!success) {
-                Errors.addError(profile.name, line, source, ErrorType.CONDITIONAL_NOT_STARTED, "separator");
+                Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "separate");
             }
         }
     }
 
     public void endFor(Profile profile, int line, String source) {
         if (stack.isEmpty()) {
-            Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "");
+            Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "end");
             return;
         }
         if (stack.peek() instanceof ListElement.MultiLineBuilder leb) {
@@ -200,7 +200,8 @@ public class MultiLineStacker {
                 }
             }
             if (!success) {
-                Errors.addError(profile.name, line, source, ErrorType.CONDITIONAL_NOT_STARTED, "end");
+                Errors.addError(profile.name, line, source, ErrorType.LIST_NOT_STARTED, "end");
+                return;
             }
         }
         listProviders.pop();
