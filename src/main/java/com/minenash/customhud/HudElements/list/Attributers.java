@@ -587,7 +587,7 @@ public class Attributers {
             return element;
 
         element = attributer.get(providerID, value, name.substring(0, dotIndex), flags, context);
-        return element instanceof CreateListElement list ? list.withAttribute(name.substring(dotIndex + 1)) : element;
+        return element instanceof CreateListElement list ? list.withAttribute(name.substring(dotIndex + 1)) : null;
     }
 
     public static String defaultPrefix(ListProvider provider) {
