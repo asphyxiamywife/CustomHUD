@@ -31,7 +31,7 @@ Biome builder PV: {bb_peaks} C: {bb_cont} E: {bb_erosion} T: {bb_temp} H: {bb_ve
 =if: singleplayer=
 SC: {sc}, M: {monsters}, C: {creatures}, A: {ambient_mobs}, A: {axolotls}, U: {underground_water_creatures}, W: {water_creatures}, W: {water_ambient_mobs}, M: {misc_mobs}
 =endif=
-Sounds: {sounds}/{max_sounds} + {static_sounds}/{max_static_sounds} (Mood {mood}%)
+Sounds: {static_sounds}/{max_static_sounds} + {streaming_sounds}/{max_streaming_sounds} (Mood {mood}%)
 [Fabric] Active renderer: {active_renderer}
 
 Debug charts: [F3+1] Profiler hidden; [F3+2] FPS + TPS hidden; [F3+3] Ping hidden
