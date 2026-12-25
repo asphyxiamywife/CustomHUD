@@ -20,20 +20,31 @@ import org.joml.Matrix3x2fStack;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
 
 public class PackIconElement extends IconElement {
 
     private final Map<String, Identifier> iconTextures = Maps.newHashMap();
-    public PackIconElement(UUID providerID, Flags flags) {
+    private final Supplier<?> supplier;
+
+    public PackIconElement(UUID providerID, Supplier<?> supplier, Flags flags) {
         super(flags, 11);
         this.providerID = providerID;
+        this.supplier = supplier;
+    }
+
+    @Override
+    public Object getPieceValue() {
+        return supplier.get();
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         Pack pack = (Pack) piece.value;
+        if (pack == null)
+            return;
         Matrix3x2fStack matrices = context.pose();
         matrices.translate(piece.x + shiftX, piece.y + shiftY - 2);
         if (!referenceCorner)
