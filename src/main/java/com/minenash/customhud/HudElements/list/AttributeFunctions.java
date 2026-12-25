@@ -321,7 +321,6 @@ public class AttributeFunctions {
     public static final Function<ItemAttribute,Identifier> ITEM_ATTR_ID = (attr) -> BuiltInRegistries.ATTRIBUTE.getKey(attr.attribute());
     public static final Function<ItemAttribute,Boolean> ITEM_ATTR_TRACKED = (attr) -> attr.attribute().isClientSyncable();
     public static final Function<ItemAttribute,Number> ITEM_ATTR_VALUE_DEFAULT = (attr) -> attr.attribute().getDefaultValue();
-    public static final Function<ItemAttribute,Number> ITEM_ATTR_VALUE_BASE = (attr) -> CLIENT.player.getAttributeBaseValue(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attr.attribute()));
     public static final Function<ItemAttribute,Number> ITEM_ATTR_VALUE = (attr) -> CLIENT.player.getAttributeValue(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attr.attribute()));
     public static final Function<ItemAttribute,String> ITEM_ATTR_MODIFIER_NAME = (attr) -> {
         String key = attr.attribute().getDescriptionId();
@@ -384,7 +383,6 @@ public class AttributeFunctions {
     // SCOREBOARD SCORE
     public static final Function<Map.Entry<Objective, Score>,Component> SCORES_OBJECTIVE_NAME = (entry) -> entry.getKey().getDisplayName();
     public static final Function<Map.Entry<Objective, Score>,String> SCORES_OBJECTIVE_ID = (entry) -> entry.getKey().getName();
-    public static final Function<Map.Entry<Objective, Score>,String> SCORES_OBJECTIVE = (entry) -> CLIENT.getSingleplayerServer() == null ? "unknown" : entry.getKey().getCriteria().getName();
     public static final Function<Map.Entry<Objective, Score>,Number> SCORES_VALUE = (entry) -> entry.getValue().value();
     public static final Function<Map.Entry<Objective, Score>,String> SCORES_OBJECTIVE_CRITIERIA = (entry) -> CLIENT.getSingleplayerServer() == null ? "unknown" : entry.getKey().getCriteria().getName();
     public static final Function<Map.Entry<Objective, Score>,String> SCORES_OBJECTIVE_DISPLAY_SLOT = (entry) -> {
@@ -439,7 +437,6 @@ public class AttributeFunctions {
     public static final Function<?,String> MOD_SUMMARY = (mod) -> ((Mod)mod).getSummary();
     public static final Function<?,String> MOD_DESCRIPTION = (mod) -> ((Mod)mod).getTranslatedDescription();
     public static final Function<?,String> MOD_VERSION = (mod) -> ((Mod)mod).getVersion();
-    public static final Function<?,String> MOD_PREFIXED_VERSION = (mod) -> ((Mod)mod).getPrefixedVersion();
     public static final Function<?,String> MOD_HASH = (mod) -> {
         try { return ((Mod)mod).getSha512Hash(); }
         catch (IOException e) { return null; }

@@ -8,7 +8,6 @@ import net.minecraft.network.chat.MutableComponent;
 public enum ErrorType {
     NONE ("", null, "Good Job!"),
     HEADER ("Help", null, "Details"),
-    TEST ("Uhhh", "", "The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script The bee movie script"),
     IO ("Help", "../help", "Could not load file: §c"),
 
     VARIABLE_ERROR ("Report", "https://github.com/asphyxiamywife/CustomHUD/issues", "An error has accord trying to parse this variable. " +
@@ -37,7 +36,6 @@ public enum ErrorType {
     UNKNOWN_ITEM_ID (null, null, "Unknown Item ID: §e"),
 
     UNKNOWN_SLOT ("Slots", "references/item_slots", "Unknown Slot: §e"),
-    UNAVAILABLE_SLOT ("Slots", "references/item_slots", "The §e" + "§r slot is not available for players"),
     UNKNOWN_MOD ("WIP", "references/v4_wip", "Mod not installed: §e"),
     UNKNOWN_RESOURCE_PACK ("WIP", "references/v4_wip", "Resource Pack not installed: §e"),
     UNKNOWN_DATA_PACK ("WIP", "references/v4_wip", "Datapack not installed: §e"),
@@ -52,7 +50,6 @@ public enum ErrorType {
     UNKNOWN_PLAYER_METHOD("WIP", "references/v4_wip", "Unknown Player Method: §e"),
     UNKNOWN_OBJECTIVE_METHOD("WIP", "references/v4_wip", "Unknown Objective Method: §e"),
     UNKNOWN_BOSSBAR_METHOD("WIP", "references/v4_wip", "Unknown Bossbar Method: §e"),
-    UNKNOWN_SCORE_METHOD("WIP", "references/v4_wip", "Unknown Score Method: §e"),
     UNKNOWN_MOD_METHOD("WIP", "references/v4_wip", "Unknown Mod Method: §e"),
     UNKNOWN_PACK_METHOD("WIP", "references/v4_wip", "Unknown Pack Method: §e"),
     UNKNOWN_PROFILER_TIMING_PROPERTY("WIP", "references/v4_wip", "Unknown Profiler Time Property: §e"),
@@ -78,10 +75,7 @@ public enum ErrorType {
     MALFORMED_VELOCITY_SMOOTHING ("WIP", "references/v4_wip", "Malformed velocity smoothing: §e"),
     EMPTY_TOGGLE ("WIP", "references/v4_wip", "No toggle name"),
     UNKNOWN_KEY("WIP", "references/v4_wip", "Invalid key name: §e"),
-    GIZMO_NO_ROTATE("WIP", "references/v4_wip", "Gizmo can't be rotated"),
     GIZMO_NO_WORK("WIP", "references/v4_wip", "{gizmo} no longer works, enable §e3d_crosshair§r in Debug Options (F3 + F6) instead"),
-
-    NOT_A_WHOLE_NUMBER (null, null, "Not a whole number: §e"),
 
     REQUIRES_MODMENU ("Get Mod Menu", "https://modrinth.com/mod/modmenu", "Requires the mod §aMod Menu");
 

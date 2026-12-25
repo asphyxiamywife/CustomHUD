@@ -112,13 +112,6 @@ public class VariableParser {
         return elements;
     }
 
-    private static boolean basicallyEmpty(List<HudElement> elements) {
-        for (HudElement e : elements)
-            if ( !(e instanceof FunctionalElement.NewLine) )
-                return false;
-        return true;
-    }
-
     private static List<String> partition(String str) {
         char[] chars = str.toCharArray();
         List<String> parts = new ArrayList<>();
@@ -802,9 +795,6 @@ public class VariableParser {
 
         switch (part) {
             case "gizmo": {
-//                if (flags.rotation != 0)
-//                    Errors.addError(profile.name, debugLine, original, ErrorType.GIZMO_NO_ROTATE, null);
-//                return Flags.wrap(new DebugGizmoElement(flags), flags);
                 Errors.addError(profile.name, debugLine, original, ErrorType.GIZMO_NO_WORK, null);
                 return null;
             }
