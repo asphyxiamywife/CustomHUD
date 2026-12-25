@@ -218,7 +218,12 @@ public class ExpressionParser {
             offset++;
         }
 
-        while (i < chars.length && isVar(chars[i])) {
+        int openBrackets = 0;
+        while (i < chars.length && (openBrackets > 0 || isVar(chars[i]))) {
+            if (chars[i] == '[')
+                openBrackets++;
+            else if (chars[i] == ']')
+                openBrackets--;
             builder.append(chars[i]);
             i++;
             offset++;

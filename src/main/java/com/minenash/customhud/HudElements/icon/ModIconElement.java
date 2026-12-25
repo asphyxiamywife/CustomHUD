@@ -9,6 +9,7 @@ import org.joml.Matrix3x2fStack;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -21,17 +22,27 @@ public class ModIconElement extends IconElement {
     private static Set<Identifier> cached = new HashSet<>();
     private static FabricIconHandler handler = new FabricIconHandler();
 
-    public ModIconElement(UUID providerID, Flags flags) {
+    private final Supplier<?> supplier;
+
+    public ModIconElement(UUID providerID, Supplier<?> supplier, Flags flags) {
         super(flags, 11);
         this.providerID = providerID;
+        this.supplier = supplier;
         cached.clear();
         handler.close();
         handler = new FabricIconHandler();
     }
 
     @Override
+    public Object getPieceValue() {
+        return supplier.get();
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         Mod mod = (Mod) piece.value;
+        if (mod == null)
+            return;
         int size = (int)(10 * scale * CLIENT.options.guiScale().get());
 
         Identifier id = Identifier.fromNamespaceAndPath("custom_hud", size + "___" + mod.getId());
