@@ -242,6 +242,7 @@ final class AttributeChecks {
         CustomHudRegistry.registerList(name, "test", () -> List.of("first", "second"),
                 (_, value, attribute, _, _) -> attribute.equals("value") ? new StringSupplierElement(() -> (String) value.get()) : null);
         try {
+            check(CustomHudRegistry.hasList(name), "The registry does not know the list " + name);
             expect(name, "2");
             expectLine(client, "{" + name + " -r, \"{test:value} \"}", "second first ");
             expectLine(client, "{{" + name + ".value has \"second\", \"yes\", \"no\"}}", "yes");
@@ -250,6 +251,7 @@ final class AttributeChecks {
             CustomHudRegistry.unregisterList(name);
             ProfileManager.setActive(null);
         }
+        check(!CustomHudRegistry.hasList(name), "The registry still knows the removed list " + name);
     }
 
     private static void parentMod() {
