@@ -153,7 +153,7 @@ public class Profile {
 
                 matcher = DEBUG_CHART_PATTERN.matcher(lineLC);
                 if (matcher.matches()) {
-                    DebugCharts chart = DebugCharts.parse(matcher.group(2), profile.enabled);
+                    DebugCharts chart = DebugCharts.parse(matcher.group(2));
                     if (chart != null) {
                         if (matcher.group(1).equals("left"))
                             profile.leftChart = chart;

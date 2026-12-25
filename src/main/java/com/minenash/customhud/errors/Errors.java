@@ -33,9 +33,5 @@ public class Errors {
         getErrors(profileName).add(e);
         return e;
     }
-    public static Error addError(ErrorContext context, ErrorType type, String value) {
-        return addError(context.profileName(), Integer.toString(context.line()), context.src(), type, value);
-    }
-
 
 }
