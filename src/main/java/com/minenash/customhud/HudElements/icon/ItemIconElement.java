@@ -28,12 +28,7 @@ public class ItemIconElement extends IconElement {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
-        try {
-            renderItemStack(context, piece.x, piece.y, item.getDefaultInstance(), piece.shiftTextUpOrFitItemIcon);
-        }
-        catch (NullPointerException ignored) {
-            // Some modpacks trigger profile parsing/render setup before item components are bound.
-        }
+        renderItemStack(context, piece.x, piece.y, item.getDefaultInstance(), piece.shiftTextUpOrFitItemIcon);
     }
 
     @Override
