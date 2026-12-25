@@ -147,6 +147,7 @@ final class AttributeChecks {
                 Profile profile = ProfileFixtures.parseText("Unknown attribute", "\n=for: " + list + "=\nText\n=endfor=");
                 checkError("=for: " + list + "=", profile, "2", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
             }
+            checkError("=for: without =endfor=", ProfileFixtures.parseText("Open list", "=for: hotbar_items=\nText"), "3", ErrorType.LIST_NOT_ENDED, "");
 
             int attributers = Attributers.ATTRIBUTER_MAP.size();
             for (String list : new String[]{"{target_villager_offers, \"{o:uses}\"}", "=for: target_villager_offers=\n{o:uses}\n=endfor="}) {
@@ -311,6 +312,8 @@ final class AttributeChecks {
         expectError("effect:speed:nmae", ErrorType.UNKNOWN_EFFECT_METHOD, "nmae");
         expectError("effect:minecraft:spede", ErrorType.UNKNOWN_EFFECT_ID, "minecraft:spede");
         expectError("bossbar:test:nmae", ErrorType.UNKNOWN_BOSSBAR_METHOD, "nmae");
+        expectError("player:Nobody:nmae", ErrorType.UNKNOWN_PLAYER_METHOD, "nmae");
+        expectError("target_block_property:facing:nmae", ErrorType.UNKNOWN_BLOCK_PROPERTY_METHOD, "nmae");
     }
 
     private static void bossBars() {
