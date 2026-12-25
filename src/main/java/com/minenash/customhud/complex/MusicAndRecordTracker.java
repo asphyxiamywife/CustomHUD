@@ -64,11 +64,6 @@ public class MusicAndRecordTracker {
     private final static Minecraft client = Minecraft.getInstance();
 
     public static void tick() {
-//        isRecordPlaying = recordInstance != null && client.getSoundManager().isPlaying(recordInstance);
-//        if (isRecordPlaying)
-//            recordElapsed++;
-
-
         Iterator<RecordInstance> iterator = records.iterator();
         while (iterator.hasNext()) {
             RecordInstance instance = iterator.next();

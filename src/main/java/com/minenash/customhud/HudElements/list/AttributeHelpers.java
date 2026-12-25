@@ -169,10 +169,6 @@ public class AttributeHelpers {
                 iter = container.nonEmptyItemCopyStream().iterator();
                 break get_iter;
             }
-//            var blockEntity = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
-//            if (blockEntity != null) {
-//                blockEntity.
-//            }
         }
 
         if (iter == null || !iter.hasNext())
@@ -185,34 +181,7 @@ public class AttributeHelpers {
             items.add(item.copyWithCount(item.getCount() * count));
         }
         return items;
-
-//        NbtCompound nbt = stack.getNbt();
-//        if (stack.isEmpty() || nbt == null)
-//            return returnStack ? Collections.singletonList(stack) : Collections.EMPTY_LIST;
-//        if (nbt.contains("Items", NbtElement.LIST_TYPE))
-//            return getItemItemsInternal(stack, nbt.getList("Items", NbtElement.COMPOUND_TYPE), returnStack );
-//        if (!nbt.contains("BlockEntityTag"))
-//            return returnStack ? Collections.singletonList(stack) : Collections.EMPTY_LIST;
-//        nbt = nbt.getCompound("BlockEntityTag");
-//        if (!nbt.contains("Items", NbtElement.LIST_TYPE))
-//            return returnStack ? Collections.singletonList(stack) : Collections.EMPTY_LIST;
-//        return getItemItemsInternal(stack, nbt.getList("Items", NbtElement.COMPOUND_TYPE), returnStack );
     }
-//    private static List<ItemStack> getItemItemsInternal(ItemStack stack, NbtList list, boolean returnStack) {
-//        List<ItemStack> items = new ArrayList<>(list.size());
-//
-//        for(int i = 0; i < list.size(); ++i) {
-//            List<ItemStack> inner = getItemItems(ItemStack.fromNbt(list.getCompound(i)), true);
-//            for (ItemStack is : inner)
-//                is.setCount(is.getCount() * stack.getCount());
-//            items.addAll(inner);
-//        }
-//
-//        if (items.isEmpty() && returnStack)
-//            return Collections.singletonList(stack);
-//
-//        return items;
-//    }
 
     public static Scoreboard scoreboard() {
         return CLIENT.getSingleplayerServer() != null ? CLIENT.getSingleplayerServer().getScoreboard() : CLIENT.level.getScoreboard();

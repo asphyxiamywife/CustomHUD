@@ -269,7 +269,6 @@ public class ConfigManager {
 
         try {
             Files.write(CONFIG, GSON.toJson(config).getBytes());
-//            CustomHud.LOGGER.info("[CustomHud] Saved config");
         } catch (IOException e) {
             CustomHud.LOGGER.error("[CustomHud] Couldn't save the config file");
         }

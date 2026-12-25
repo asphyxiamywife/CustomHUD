@@ -12,8 +12,6 @@ import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
 import org.joml.Matrix3x2fStack;
 
-import static com.minenash.customhud.CustomHud.CLIENT;
-
 public class ProgressBarIcon extends IconElement {
 
     private final boolean background;

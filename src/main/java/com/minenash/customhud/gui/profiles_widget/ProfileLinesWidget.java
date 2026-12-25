@@ -2,14 +2,11 @@ package com.minenash.customhud.gui.profiles_widget;
 
 import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.data.Profile;
-import com.minenash.customhud.errors.Errors;
 import com.minenash.customhud.gui.NewConfigScreen;
 import com.minenash.customhud.mixin.accessors.EntryListWidgetAccessor;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
