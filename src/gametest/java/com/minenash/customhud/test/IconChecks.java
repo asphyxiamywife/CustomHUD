@@ -48,6 +48,7 @@ final class IconChecks {
             headsOfDistantPlayersHaveHats(client);
             nearlyDeadBossesHaveHealth(client);
             oldSlotIcons(client);
+            packIcon(client);
         } finally {
             ProfileManager.setActive(null);
         }
@@ -137,6 +138,11 @@ final class IconChecks {
         var errors = Errors.getErrors(profile.name);
         check(errors.size() == 1 && errors.getFirst().type() == ErrorType.UNKNOWN_ICON
                 && errors.getFirst().context().equals("minecraft:textures/item/empty_slot_unknown.png"), "Unexpected errors for an unknown slot icon: " + errors);
+    }
+
+    private static void packIcon(Minecraft client) {
+        int icons = blits(render(client, "{resource_pack:vanilla:icon}")).size();
+        check(icons == 1, "The icon of a resource pack is drawn " + icons + " times");
     }
 
     private static BlitRenderState slotIcon(Minecraft client, String icon) {
