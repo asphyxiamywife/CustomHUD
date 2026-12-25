@@ -236,6 +236,7 @@ final class AttributeChecks {
     private static void registeredLists(Minecraft client) {
         for (String name : new String[]{"customhud.test_list", "loopers.items"})
             registeredList(client, name);
+        registeredListData("customhud.test_list");
     }
 
     private static void registeredList(Minecraft client, String name) {
@@ -252,6 +253,25 @@ final class AttributeChecks {
             ProfileManager.setActive(null);
         }
         check(!CustomHudRegistry.hasList(name), "The registry still knows the removed list " + name);
+    }
+
+    private static void registeredListData(String name) {
+        var data = new ComplexData.Enabled();
+        data.world = true;
+        Attributers.Attributer attributer = (_, _, _, _, _) -> null;
+        CustomHudRegistry.registerList(name, "test", () -> List.of("first"), attributer, data);
+        check(collectsWorld(name), "The list " + name + " does not collect its data");
+        CustomHudRegistry.registerList(name, "test", () -> List.of("first"), attributer);
+        check(!collectsWorld(name), "The list " + name + " still collects the data of the list it replaced");
+        CustomHudRegistry.registerList(name, "test", () -> List.of("first"), attributer, data);
+        CustomHudRegistry.unregisterList(name);
+        check(!collectsWorld(name), "The removed list " + name + " still collects its data");
+    }
+
+    private static boolean collectsWorld(String list) {
+        var enabled = new ComplexData.Enabled();
+        CustomHudRegistry.getList(list, enabled);
+        return enabled.world;
     }
 
     private static void parentMod() {
