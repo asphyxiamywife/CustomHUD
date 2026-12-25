@@ -79,31 +79,20 @@ public class VariableParser {
 
     private static final Pattern HEX_COLOR_VARIABLE_PATTERN = Pattern.compile("&\\{(?:0x|#)?([0-9a-fA-F]{3,8})}");
     private static final Pattern EXPRESSION_WITH_PRECISION = Pattern.compile("\\$(?:(\\d+) *,)?(.*)");
-
-    private static Identifier resolveLegacyTextureIcon(Identifier id) {
-        if (!id.getNamespace().equals("minecraft"))
-            return id;
-
-        String slot = switch (id.getPath()) {
-            case "textures/item/empty_armor_slot_helmet.png" -> "helmet";
-            case "textures/item/empty_armor_slot_chestplate.png" -> "chestplate";
-            case "textures/item/empty_armor_slot_leggings.png" -> "leggings";
-            case "textures/item/empty_armor_slot_boots.png" -> "boots";
-            case "textures/item/empty_armor_slot_shield.png" -> "shield";
-            case "textures/item/empty_slot_sword.png" -> "sword";
-            case "textures/item/empty_slot_pickaxe.png" -> "pickaxe";
-            case "textures/item/empty_slot_axe.png" -> "axe";
-            case "textures/item/empty_slot_shovel.png" -> "shovel";
-            case "textures/item/empty_slot_hoe.png" -> "hoe";
-            default -> null;
-        };
-
-        return slot == null ? id : Identifier.fromNamespaceAndPath("minecraft", "textures/gui/sprites/container/slot/" + slot + ".png");
-    }
+    private static final Pattern LEGACY_SLOT_ICON_PATTERN = Pattern.compile("textures/item/empty_(?:armor_)?slot_(\\w+)\\.png");
     private static final Pattern ITEM_VARIABLE_PATTERN = Pattern.compile("([\\w.-]*)(?::?([\\w.: /|-]*))?.*");
     private static final Pattern ID_PATH_PATTERN = Pattern.compile("([^ :]+)(:?)(.*)");
     private static final Pattern SPACE_STR_PATTERN = Pattern.compile("\"(.*)\"");
     private static final Pattern VELOCITY_PATTERN = Pattern.compile("(_[xyz]{1,3})?(_kph|_mph)?");
+
+    private static Identifier resolveLegacyTextureIcon(Identifier id) {
+        Matcher matcher = LEGACY_SLOT_ICON_PATTERN.matcher(id.getPath());
+        if (!id.getNamespace().equals("minecraft") || !matcher.matches() || CLIENT.getResourceManager().getResource(id).isPresent())
+            return id;
+
+        Identifier moved = id.withPath("textures/gui/sprites/container/slot/" + matcher.group(1) + ".png");
+        return CLIENT.getResourceManager().getResource(moved).isPresent() ? moved : id;
+    }
 
     public static List<HudElement> addElements(String str, Profile profile, int debugLine, ComplexData.Enabled enabled, boolean line, ListProviderSet listProviders) {
 //        System.out.println("[Line " + debugLine+ "] '" + id + "'");
