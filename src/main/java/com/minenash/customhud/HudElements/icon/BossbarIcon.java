@@ -10,9 +10,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
-
-import static com.minenash.customhud.CustomHud.CLIENT;
 
 public class BossbarIcon extends IconElement {
 
@@ -45,17 +44,22 @@ public class BossbarIcon extends IconElement {
             matrices.scale(scale, scale);
             rotate(matrices, 182, 5);
 
-            extractBar(context, bossBar, 182, BossHealthOverlay.BAR_BACKGROUND_SPRITES, BossHealthOverlay.OVERLAY_BACKGROUND_SPRITES);
-            int width = (int)(bossBar.getProgress() * 182);
-            if (width > 0)
-                extractBar(context, bossBar, width, BossHealthOverlay.BAR_PROGRESS_SPRITES, BossHealthOverlay.OVERLAY_PROGRESS_SPRITES);
+            extractBar(context, bossBar, true);
         }
         finally {
             matrices.popMatrix();
         }
     }
 
-    public static void extractBar(GuiGraphicsExtractor context, BossEvent bossBar, int width, Identifier[] barSprites, Identifier[] overlaySprites) {
+    public static void extractBar(GuiGraphicsExtractor context, BossEvent bossBar, boolean background) {
+        if (background)
+            extractBar(context, bossBar, 182, BossHealthOverlay.BAR_BACKGROUND_SPRITES, BossHealthOverlay.OVERLAY_BACKGROUND_SPRITES);
+        int width = Mth.lerpDiscrete(bossBar.getProgress(), 0, 182);
+        if (width > 0)
+            extractBar(context, bossBar, width, BossHealthOverlay.BAR_PROGRESS_SPRITES, BossHealthOverlay.OVERLAY_PROGRESS_SPRITES);
+    }
+
+    private static void extractBar(GuiGraphicsExtractor context, BossEvent bossBar, int width, Identifier[] barSprites, Identifier[] overlaySprites) {
         context.blitSprite(RenderPipelines.GUI_TEXTURED, barSprites[bossBar.getColor().ordinal()], 182, 5, 0, 0, 0, 0, width, 5);
         if (bossBar.getOverlay() != BossEvent.BossBarOverlay.PROGRESS)
             context.blitSprite(RenderPipelines.GUI_TEXTURED, overlaySprites[bossBar.getOverlay().ordinal() - 1], 182, 5, 0, 0, 0, 0, width, 5);
