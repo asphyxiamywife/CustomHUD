@@ -74,7 +74,6 @@ public class ProfileLineEntry extends LineEntry {
         this.editName.setValue(profile.name);
         this.editName.setTooltip(Tooltip.create(Component.literal("Click to edit name")));
         this.editName.setCanLoseFocus(true);
-        this.editName.setResponder((n) -> widget.screen.editing = this);
     }
 
     private static final int MAX_NAME_LENGTH = 255 - ".txt".length();

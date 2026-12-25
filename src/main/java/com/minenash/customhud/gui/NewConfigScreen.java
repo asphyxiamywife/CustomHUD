@@ -9,6 +9,7 @@ import com.minenash.customhud.gui.profiles_widget.ProfileLinesWidget;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -30,6 +31,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.minenash.customhud.CustomHud.CLIENT;
 import static com.minenash.customhud.CustomHud.ignoreFirstToast;
@@ -42,7 +44,6 @@ public class NewConfigScreen extends Screen {
 
     private ProfileLinesWidget profiles;
     public KeyMapping selectedKeybind;
-    public ProfileLineEntry editing;
 
     public enum Mode {NORMAL, REORDER, DELETE}
     public Mode mode = Mode.NORMAL;
@@ -94,6 +95,34 @@ public class NewConfigScreen extends Screen {
         profiles.setScrollAmount(scroll);
     }
 
+    @Override
+    protected void rebuildWidgets() {
+        List<LineEntry> previousLines = profiles.children();
+        ProfileLineEntry focused = findLine(line -> line.editName.isFocused());
+        super.rebuildWidgets();
+
+        for (LineEntry line : previousLines) {
+            if (!(line instanceof ProfileLineEntry previous))
+                continue;
+            ProfileLineEntry current = findLine(entry -> entry.profile.name.equals(previous.profile.name));
+            if (current == null)
+                continue;
+
+            current.editName.setValue(previous.editName.getValue());
+            if (previous == focused) {
+                changeFocus(ComponentPath.path(current.editName, current, profiles, this));
+                current.editName.moveCursorTo(previous.editName.getCursorPosition(), false);
+            }
+        }
+    }
+
+    private ProfileLineEntry findLine(Predicate<ProfileLineEntry> condition) {
+        for (LineEntry line : profiles.children())
+            if (line instanceof ProfileLineEntry entry && condition.test(entry))
+                return entry;
+        return null;
+    }
+
     private static final Style ICONS = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("custom_hud", "icons")));
     private static final Style DEFAULT = Style.EMPTY.withFont(FontDescription.DEFAULT);
     private Component linkText(String icon, String msg) {
@@ -135,7 +164,7 @@ public class NewConfigScreen extends Screen {
             profiles.update();
             return true;
         }
-        if (input.key() == CustomHud.kb_showErrors.key.getValue() && ProfileManager.getActive() != null) {
+        if (input.key() == CustomHud.kb_showErrors.key.getValue() && ProfileManager.getActive() != null && findLine(line -> line.editName.isFocused()) == null) {
             minecraft.gui.setScreen( new ErrorsScreen(this) );
             return true;
         }
