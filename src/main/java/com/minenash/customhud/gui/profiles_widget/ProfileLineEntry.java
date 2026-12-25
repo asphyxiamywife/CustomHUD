@@ -80,7 +80,6 @@ public class ProfileLineEntry extends LineEntry {
     public void update() {
         keybind.setMessage(this.profile.keyBinding.getTranslatedKeyMessage());
         if (widget.screen.selectedKeybind == profile.keyBinding)
-//            keyButton.setMessage(keyButton.getMessage().copy().formatted(Formatting.YELLOW, Formatting.UNDERLINE));
             keybind.setMessage(Component.literal("> ")
                     .append(keybind.getMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
                     .append(" <").withStyle(ChatFormatting.YELLOW));
@@ -178,8 +177,7 @@ public class ProfileLineEntry extends LineEntry {
             widgets.add(down);
         }
         else {
-//            if (!profile.toggles.isEmpty())
-                widgets.add(toggles);
+            widgets.add(toggles);
             widgets.add(cycled);
             widgets.add(keybind);
             widgets.add(edit);

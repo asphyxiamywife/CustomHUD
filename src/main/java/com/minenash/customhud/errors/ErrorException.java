@@ -1,7 +1,5 @@
 package com.minenash.customhud.errors;
 
-import com.minenash.customhud.errors.ErrorType;
-
 public class ErrorException extends Exception{
 
     public final ErrorType type;
