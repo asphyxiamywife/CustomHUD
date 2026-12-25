@@ -201,21 +201,20 @@ public class CustomHud implements ModInitializer {
 		WatchKey key = CustomHud.profileWatcher.poll();
 		if (key == null)
 			return;
-		Set<Path> changedFiles = new LinkedHashSet<>();
+		Set<String> changedFiles = new LinkedHashSet<>();
 		for (WatchEvent<?> event : key.pollEvents())
 			if (event.context() instanceof Path file)
-				changedFiles.add(file);
+				changedFiles.add(file.toString());
 		boolean anyUpdated = false;
-		for (Path file : changedFiles)
-			anyUpdated |= updateProfile(file);
+		for (String fileName : changedFiles)
+			anyUpdated |= updateProfile(fileName);
 		if (anyUpdated && CLIENT.gui.screen() instanceof NewConfigScreen screen)
 			screen.refresh();
 		key.reset();
 	}
 
-	private static boolean updateProfile(Path file) {
-		Path path = CustomHud.PROFILE_FOLDER.resolve(file);
-		String fileName = file.toString();
+	private static boolean updateProfile(String fileName) {
+		Path path = CustomHud.PROFILE_FOLDER.resolve(fileName);
 		CustomHud.logInDebugMode("Filename: `" + fileName + "`");
 		if (!fileName.endsWith(".txt"))
 			return false;
@@ -223,7 +222,7 @@ public class CustomHud implements ModInitializer {
 		Profile existing = ProfileManager.find(name);
 		boolean createdInGame = ProfileManager.consumeCreatedInGame(name);
 
-		if (!Files.isRegularFile(path)) {
+		if (!Files.isRegularFile(path) || !ProfileManager.hasFile(name)) {
 			if (existing == null)
 				return false;
 			ProfileManager.remove(existing, false);
