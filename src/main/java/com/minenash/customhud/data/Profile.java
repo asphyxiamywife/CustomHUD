@@ -31,11 +31,11 @@ public class Profile {
     public static final Pattern SECTION_DECORATION_PATTERN = Pattern.compile("== ?section: ?(topleft|topcenter|topright|centerleft|centercenter|centerright|bottomleft|bottomcenter|bottomright) ?(?:, ?([^,]*)?)? ?(?:, ?([^,]*)?)? ?(?:, ?(true|false)?)? ?(?:, ?(-?\\d+|fit|max)?)? ?(?:, ?(left|right|center)?)? ?==");
     private static final Pattern TARGET_RANGE_FLAG_PATTERN = Pattern.compile("== ?targetrange: ?(\\d+|max) ?==");
     private static final Pattern WHEN_HUD_HIDDEN = Pattern.compile("== ?whenhudhidden?: ?(show|showifscreen|hide) ?==");
-    private static final Pattern CROSSHAIR_PATTERN = Pattern.compile("== ?crosshair: ?(.*) ?==");
-    private static final Pattern DEBUG_CHART_PATTERN = Pattern.compile("== ?(left|right)chart: ?(.*) ?==");
-    private static final Pattern DISABLE_PATTERN = Pattern.compile("== ?disable: ?(.*) ?==");
-    private static final Pattern GLOBAL_THEME_PATTERN = Pattern.compile("== ?(.+) ?==");
-    private static final Pattern LOCAL_THEME_PATTERN = Pattern.compile("= ?(.+) ?=");
+    private static final Pattern CROSSHAIR_PATTERN = Pattern.compile("== ?crosshair: ?(.*?) ?==");
+    private static final Pattern DEBUG_CHART_PATTERN = Pattern.compile("== ?(left|right)chart: ?(.*?) ?==");
+    private static final Pattern DISABLE_PATTERN = Pattern.compile("== ?disable: ?(.*?) ?==");
+    private static final Pattern GLOBAL_THEME_PATTERN = Pattern.compile("== ?(.+?) ?==");
+    private static final Pattern LOCAL_THEME_PATTERN = Pattern.compile("= ?(.+?) ?=");
 
     private static final Pattern IF_PATTERN = Pattern.compile("=if ?: ?(.+)=");
     private static final Pattern ELSEIF_PATTERN = Pattern.compile("=elseif ?: ?(.+)=");
