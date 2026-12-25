@@ -1668,7 +1668,7 @@ public class VariableParser {
                                 return p;
                         return null;
                     },
-                    BLOCK_PROPERTY, null, ErrorType.UNKNOWN_ATTRIBUTE_METHOD, profile, debugLine, enabled, original);
+                    BLOCK_PROPERTY, null, ErrorType.UNKNOWN_BLOCK_PROPERTY_METHOD, profile, debugLine, enabled, original);
             if (e != null)
                 enabled.world = enabled.targetBlock = true;
             return e;
@@ -1676,7 +1676,7 @@ public class VariableParser {
 
         if (part.startsWith("player:"))
             return attrElement(part, src -> src, false, (player) -> () -> getPlayer(player),
-                    PLAYER, null, ErrorType.UNKNOWN_TEAM_METHOD, profile, debugLine, enabled, original);
+                    PLAYER, null, ErrorType.UNKNOWN_PLAYER_METHOD, profile, debugLine, enabled, original);
 
         if (part.startsWith("team:"))
             return attrElement(part, src -> src, false, (team) -> () -> CLIENT.level.getScoreboard().getPlayerTeam(team),

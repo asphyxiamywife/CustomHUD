@@ -235,7 +235,7 @@ public class MultiLineStacker {
             else if (stack.peek() instanceof ListElement.MultiLineBuilder leb) {
                 stack.pop();
                 addElement(leb.build());
-                Errors.addError(profile.name, endLine, endOfFile ? "end of profile" : "end of section", ErrorType.LIST_NOT_STARTED, "");
+                Errors.addError(profile.name, endLine, endOfFile ? "end of profile" : "end of section", ErrorType.LIST_NOT_ENDED, "");
             }
 
         }
