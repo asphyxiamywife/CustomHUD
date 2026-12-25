@@ -148,6 +148,7 @@ final class AttributeChecks {
                 checkError("=for: " + list + "=", profile, "2", ErrorType.UNKNOWN_ATTRIBUTE, "nmae");
             }
             checkError("=for: without =endfor=", ProfileFixtures.parseText("Open list", "=for: hotbar_items=\nText"), "3", ErrorType.LIST_NOT_ENDED, "");
+            checkError("==leftchart: fsp==", ProfileFixtures.parseText("Unknown chart", "==leftchart: fsp=="), "1", ErrorType.UNKNOWN_CHART, "fsp");
 
             int attributers = Attributers.ATTRIBUTER_MAP.size();
             for (String list : new String[]{"{target_villager_offers, \"{o:uses}\"}", "=for: target_villager_offers=\n{o:uses}\n=endfor="}) {
