@@ -35,11 +35,10 @@ public class SupPlayerHeadIconElement extends IconElement {
 
             Player playerEntity = CLIENT.level.getPlayerByUUID(playerEntry.getProfile().id());
             boolean flip = playerEntity != null && AvatarRenderer.isPlayerUpsideDown(playerEntity);
-            boolean hat = playerEntity != null && CLIENT.getConnection() != null && CLIENT.getConnection().getPlayerInfo(playerEntry.getProfile().id()) != null && CLIENT.getConnection().getPlayerInfo(playerEntry.getProfile().id()).showHat();
             context.pose().translate(piece.x+((int)scale) + shiftX, y + shiftY);
             int size = (int)(8*scale);
             rotate(context.pose(), size, size);
-            PlayerFaceExtractor.extractRenderState(context, playerEntry.getSkin().body().texturePath(), 0, 0, size, hat, flip, -1);
+            PlayerFaceExtractor.extractRenderState(context, playerEntry.getSkin().body().texturePath(), 0, 0, size, playerEntry.showHat(), flip, -1);
         }
         finally {
             context.pose().popMatrix();
