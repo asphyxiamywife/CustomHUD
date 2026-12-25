@@ -1,0 +1,50 @@
+package com.minenash.customhud.test;
+
+import com.minenash.customhud.ProfileManager;
+import com.minenash.customhud.errors.ErrorType;
+import com.minenash.customhud.errors.Errors;
+import net.minecraft.client.Minecraft;
+
+import java.util.List;
+
+import static com.minenash.customhud.test.ProfileFixtures.check;
+
+final class ParserChecks {
+    private static final String NAME = "Broken line";
+
+    private ParserChecks() {}
+
+    static void run(Minecraft client) {
+        try {
+            for (String expression : new String[]{"-x > 0", "(1 > 0))", "1.2.3 > 0"}) {
+                expectError(client, "=if: " + expression + "=\nInside\n=endif=", expression);
+                expectError(client, "{{" + expression + ", \"Inside\"}}", expression);
+            }
+            expectError(client, "{$-x}", "-x");
+            expectReported(client, "{$1000, 1}");
+            expectError(client, "{bar, -x, 1}", "-x");
+            expectError(client, "== section: topright, -x ==", "-x ");
+        } finally {
+            ProfileManager.setActive(null);
+        }
+    }
+
+    private static void expectError(Minecraft client, String broken, String context) {
+        expectReported(client, broken);
+        var errors = Errors.getErrors(NAME);
+        check(errors.size() == 1 && errors.getFirst().line().equals("2") && errors.getFirst().type() == ErrorType.MALFORMED_CONDITIONAL
+                && errors.getFirst().context().equals(context), "Unexpected errors for " + broken + ": " + errors);
+    }
+
+    private static void expectReported(Minecraft client, String broken) {
+        List<String> shown = extract(client, "Before\n" + broken + "\nAfter").stream().map(HudText::string).toList();
+        check(shown.contains("Before") && shown.contains("After"), broken + " left only " + shown + " of its profile");
+        check(Errors.hasErrors(NAME), broken + " is not reported");
+    }
+
+    private static List<HudText> extract(Minecraft client, String text) {
+        ProfileManager.enabled = true;
+        ProfileManager.setActive(ProfileFixtures.parseText(NAME, text));
+        return HudText.extract(client);
+    }
+}
