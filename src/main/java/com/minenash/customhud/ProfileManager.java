@@ -119,18 +119,11 @@ public class ProfileManager {
             active = profiles.get(0);
     }
 
-//    public static final String openTooltipStr = MinecraftClient.IS_SYSTEM_MAC ?
-//            "Open in your text editor" :
-//            "Open in your text editor\n\nNot opening? Shift-click to edit using the backup editor";
     public static final String openTooltipStr = "Open in your text editor";
     public static final Tooltip openTooltip = Tooltip.create(Component.literal(openTooltipStr));
     public static void open(Profile profile) {
         if (profile != null)
-//            if (Screen.hasShiftDown() && !MinecraftClient.IS_SYSTEM_MAC)
-//                EditorWindow.open(profile);
-//            else
-                Blaze3D.openPath(CustomHud.PROFILE_FOLDER.resolve(profile.name + ".txt"));
-
+            Blaze3D.openPath(CustomHud.PROFILE_FOLDER.resolve(profile.name + ".txt"));
     }
 
     public static List<Profile> getProfiles() {
