@@ -18,6 +18,8 @@ import com.minenash.customhud.errors.ErrorType;
 import com.minenash.customhud.errors.Errors;
 import com.minenash.customhud.registry.CustomHudRegistry;
 import com.minenash.customhud.render.CustomHudRenderer3;
+import com.mojang.blaze3d.audio.Channel;
+import com.mojang.blaze3d.audio.Library;
 import com.terraformersmc.modmenu.ModMenu;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
@@ -33,6 +35,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
@@ -56,6 +59,7 @@ final class AttributeChecks {
             namespaces();
             bossBars();
             settings();
+            sounds(client);
             romanNumerals(client);
             romanNumeral(0.02, "N");
             romanNumeral(-0.02, "N");
@@ -289,6 +293,28 @@ final class AttributeChecks {
         expect("setting:graphicsPreset", I18n.get(options.graphicsPreset().get().getKey()));
         expect("setting:inactivityFpsLimit", options.inactivityFpsLimit().get().caption().getString());
         expect("setting:prioritizeChunkUpdates", options.prioritizeChunkUpdates().get().caption().getString());
+    }
+
+    private static void sounds(Minecraft client) {
+        var library = client.getSoundManager().soundEngine.library;
+        int blocks = library.staticChannels.getMaxCount();
+        int music = library.streamingChannels.getMaxCount();
+        check(blocks != music, "Both sound pools hold " + blocks + " sounds");
+        for (String name : new String[]{"max_sounds", "max_static_sounds"})
+            expect(name, String.valueOf(blocks));
+        expect("max_streaming_sounds", String.valueOf(music));
+
+        List<Channel> playing = new ArrayList<>();
+        try {
+            do {
+                playing.add(library.acquireChannel(Library.Pool.STATIC));
+            } while (library.staticChannels.getUsedCount() == library.streamingChannels.getUsedCount());
+            for (String name : new String[]{"sounds", "static_sounds"})
+                expect(name, String.valueOf(library.staticChannels.getUsedCount()));
+            expect("streaming_sounds", String.valueOf(library.streamingChannels.getUsedCount()));
+        } finally {
+            playing.forEach(library::releaseChannel);
+        }
     }
 
     private static void romanNumerals(Minecraft client) {
