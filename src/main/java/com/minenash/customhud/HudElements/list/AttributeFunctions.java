@@ -171,7 +171,7 @@ public class AttributeFunctions {
 
     // RECIEVED POWER
     public static final Function<AttributeHelpers.ReceivedPower,String> REC_DIRECTION = (rec) -> rec.direction().getName();
-    public static final Function<AttributeHelpers.ReceivedPower,String> REC_OPOSITE_DIRECTION = (rec) -> rec.direction().getOpposite().getName();
+    public static final Function<AttributeHelpers.ReceivedPower,String> REC_OPPOSITE_DIRECTION = (rec) -> rec.direction().getOpposite().getName();
     public static final Function<AttributeHelpers.ReceivedPower,Number> REC_POWER = (rec) -> rec.power();
     public static final Function<AttributeHelpers.ReceivedPower,Number> REC_STRONG_POWER = (rec) -> rec.strongPower();
 
