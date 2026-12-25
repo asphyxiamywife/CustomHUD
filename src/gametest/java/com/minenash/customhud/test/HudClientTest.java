@@ -75,6 +75,7 @@ public final class HudClientTest implements FabricClientGameTest {
             AttributeChecks.run(context);
             context.runOnClient(ParserChecks::run);
             context.runOnClient(IconChecks::run);
+            IconChecks.keepTheirTextures(context);
             context.runOnClient(PackIconChecks::run);
             DebugShortcutChecks.run(context, world, profiles);
             KeybindChecks.run(context, profiles);

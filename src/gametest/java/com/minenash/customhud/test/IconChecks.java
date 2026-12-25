@@ -15,12 +15,18 @@ import com.minenash.customhud.registry.CustomHudRegistry;
 import com.minenash.customhud.render.CustomHudRenderer3;
 import com.minenash.customhud.render.RenderPiece;
 import com.mojang.authlib.GameProfile;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.terraformersmc.modmenu.gui.ModsScreen;
 import com.terraformersmc.modmenu.util.mod.Mod;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -32,6 +38,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static com.minenash.customhud.test.ProfileFixtures.check;
 
@@ -56,6 +63,31 @@ final class IconChecks {
         } finally {
             ProfileManager.setActive(null);
         }
+    }
+
+    static void keepTheirTextures(ClientGameTestContext context) {
+        try {
+            keepsItsTexture(context, "{resource_pack:vanilla:icon}", 128, client ->
+                    new PackSelectionScreen(client.getResourcePackRepository(), _ -> {}, client.getResourcePackDirectory(), Component.empty()));
+            keepsItsTexture(context, "{mod:custom_hud:icon}", 256, _ -> new ModsScreen(null));
+        } finally {
+            context.runOnClient(client -> ProfileManager.setActive(null));
+        }
+    }
+
+    private static void keepsItsTexture(ClientGameTestContext context, String icon, int size, Function<Minecraft, Screen> screen) {
+        GpuTexture before = context.computeOnClient(client -> texture(blits(render(client, icon))));
+        check(before.getWidth(0) == size, icon + " is " + before.getWidth(0) + " pixels wide instead of " + size);
+        context.setScreen(() -> screen.apply(Minecraft.getInstance()));
+        context.waitTicks(5);
+        context.runOnClient(client -> client.gui.screen().onClose());
+        context.setScreen(() -> null);
+        context.runOnClient(client -> check(texture(blits(extract(client))) == before, "Closing a screen with the same icon changed " + icon));
+    }
+
+    private static GpuTexture texture(List<BlitRenderState> blits) {
+        check(blits.size() == 1, "Expected one icon instead of " + blits.size());
+        return blits.getFirst().textureSetup().texure0().texture();
     }
 
     private static void itemsRotateOnce(Minecraft client) {
@@ -199,6 +231,10 @@ final class IconChecks {
         ProfileManager.enabled = true;
         ProfileManager.setActive(ProfileFixtures.parseText("Icons", text));
         check(!Errors.hasErrors("Icons"), text + " has errors: " + Errors.getErrors("Icons"));
+        return extract(client);
+    }
+
+    private static GuiRenderState extract(Minecraft client) {
         var state = new GuiRenderState();
         CustomHudRenderer3.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0));
         return state;

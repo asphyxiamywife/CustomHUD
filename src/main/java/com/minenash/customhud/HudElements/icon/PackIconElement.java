@@ -69,7 +69,8 @@ public class PackIconElement extends IconElement {
 
             String name = resourcePackProfile.getId();
             String safeName = Util.sanitizeName(name, Identifier::validPathChar);
-            Identifier identifier = Identifier.fromNamespaceAndPath("minecraft", "pack/" + safeName + "/" + Hashing.sha1().hashUnencodedChars(name) + "/icon");
+            // The resource pack screen registers its icons in the minecraft namespace and deletes them when it closes.
+            Identifier identifier = Identifier.fromNamespaceAndPath("custom_hud", "pack/" + safeName + "/" + Hashing.sha1().hashUnencodedChars(name) + "/icon");
 
             try (InputStream inputStream = inputSupplier.get()) {
                 try (NativeImage nativeImage = NativeImage.read(inputStream)) {
