@@ -182,7 +182,7 @@ final class IconChecks {
 
     private static List<BlitRenderState> blits(Minecraft client, IconElement icon) {
         var state = new GuiRenderState();
-        icon.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0), new RenderPiece(icon, icon.getPieceValue(), 0, 0, 0xFFFFFFFF, 0, false, false));
+        icon.extractRenderState(new GuiGraphicsExtractor(client, state, 0, 0), new RenderPiece(icon, icon.getPieceValue(), 0, 0, 0xFFFFFFFF, false, false));
         return blits(state);
     }
 

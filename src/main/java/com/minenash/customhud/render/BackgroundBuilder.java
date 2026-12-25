@@ -11,14 +11,12 @@ public class BackgroundBuilder {
     public final int sectionWidth;
     public final Section.Align textAlign;
     public final boolean isDynamic;
-    public final boolean isMax;
     public final boolean isSet;
 
     public BackgroundBuilder(Section section) {
         this.sectionWidth = section.width;
         this.textAlign = section.textAlign;
         this.isDynamic = sectionWidth == -1;
-        this.isMax = sectionWidth == -2;
         this.isSet = sectionWidth >= 0;
     }
 

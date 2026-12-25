@@ -142,9 +142,6 @@ public class CustomHud implements ModInitializer {
 		}
 
 
-//		while (SWITCH_RENDERER.wasPressed()) {
-//			useNewRenderer = !useNewRenderer;
-//		}
 		while (kb_refreshProfilerTimings.consumeClick()) {
 			ComplexData.refreshTimings = true;
 		}

@@ -80,7 +80,7 @@ public class CustomHudRenderer3 {
                             str = leftTrim(str);
                         str = formatting.getFormatting() + str;
                         Component text = withFont(Component.literal(str), theme.font);
-                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
+                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.textShadow, theme.lineSpacing == 0));
                         xOffset += client.font.width(text);
                         builder.setLength(0);
                     }
@@ -135,7 +135,7 @@ public class CustomHudRenderer3 {
 
                     } else if (e instanceof TextElement te) {
                         Component text = withFont(te.getText(), theme.font);
-                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), te.getColor(formatting.getColor()), theme.bgColor, theme.textShadow, theme.lineSpacing == 0));
+                        wipPieces.add(new RenderPiece(text, null, xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), te.getColor(formatting.getColor()), theme.textShadow, theme.lineSpacing == 0));
                         xOffset += client.font.width(text);
 
                     } else if (e instanceof MultiElement me) {
@@ -149,7 +149,7 @@ public class CustomHudRenderer3 {
                     } else if (e instanceof IconElement ie) {
                         if (e instanceof NewTextureIconElement ntie)
                             ntie.calculate();
-                        wipPieces.add(new RenderPiece(ie, ie.getPieceValue(), xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), theme.bgColor, false, theme.fitItemIconsToLine));
+                        wipPieces.add(new RenderPiece(ie, ie.getPieceValue(), xOffset + section.hPaddingOffset(theme), yOffset + theme.padding.top(), formatting.getColor(), false, theme.fitItemIconsToLine));
                         xOffset += ie.getTextWidth();
 
                     } else if (e instanceof FunctionalElement.ChangeFormatting cfe) {
