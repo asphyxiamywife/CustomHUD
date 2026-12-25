@@ -336,6 +336,7 @@ final class AttributeChecks {
         expectError("effect:minecraft:spede", ErrorType.UNKNOWN_EFFECT_ID, "minecraft:spede");
         expectError("bossbar:test:nmae", ErrorType.UNKNOWN_BOSSBAR_METHOD, "nmae");
         expectError("player:Nobody:nmae", ErrorType.UNKNOWN_PLAYER_METHOD, "nmae");
+        expectError("item:main:durability.nmae", ErrorType.UNKNOWN_ITEM_METHOD, "durability.nmae");
         expectError("target_block_property:facing:nmae", ErrorType.UNKNOWN_BLOCK_PROPERTY_METHOD, "nmae");
     }
 
