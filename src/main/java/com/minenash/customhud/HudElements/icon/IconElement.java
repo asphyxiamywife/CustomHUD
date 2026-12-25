@@ -39,7 +39,6 @@ public abstract class IconElement extends FunctionalElement {
     public int getTextWidth() {
         return width;
     };
-    public UUID getProviderID() { return providerID; }
     public Object getPieceValue() { return ListManager.getValue(providerID); }
 
     @Override
