@@ -85,6 +85,10 @@ final class IconChecks {
         context.runOnClient(client -> check(texture(blits(extract(client))) == before, "Closing a screen with the same icon changed " + icon));
     }
 
+    static GpuTexture texture(Minecraft client, IconElement icon) {
+        return texture(blits(client, icon));
+    }
+
     private static GpuTexture texture(List<BlitRenderState> blits) {
         check(blits.size() == 1, "Expected one icon instead of " + blits.size());
         return blits.getFirst().textureSetup().texure0().texture();
@@ -177,8 +181,8 @@ final class IconChecks {
     }
 
     private static void packIcon(Minecraft client) {
-        int icons = blits(render(client, "{resource_pack:vanilla:icon}")).size();
-        check(icons == 1, "The icon of a resource pack is drawn " + icons + " times");
+        GpuTexture first = texture(blits(render(client, "{resource_pack:vanilla:icon}")));
+        check(texture(blits(render(client, "{resource_pack:vanilla:icon}"))) == first, "Reloading a profile uploads its pack icons again");
     }
 
     private static void modIconSize(Minecraft client) {
