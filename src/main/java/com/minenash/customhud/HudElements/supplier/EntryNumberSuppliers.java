@@ -60,13 +60,6 @@ public class EntryNumberSuppliers {
     }, 1);
     public static final Entry FISHING_HOOK_DISTANCE = of ( () -> client.player.fishing.distanceTo(client.player), 1);
 
-    public static final Entry VELOCITY_XZ = of( () -> ComplexData.velocityXZ, 1);
-    public static final Entry VELOCITY_Y = of( () -> ComplexData.velocityY, 1);
-    public static final Entry VELOCITY_XYZ = of( () -> ComplexData.velocityXYZ, 1);
-    public static final Entry VELOCITY_XZ_KMH = of( () -> ComplexData.velocityXZ * 3.6, 1);
-    public static final Entry VELOCITY_Y_KMH = of( () -> ComplexData.velocityY * 3.6, 1);
-    public static final Entry VELOCITY_XYZ_KMH = of( () -> ComplexData.velocityXYZ * 3.6, 1);
-
     public static final Entry YAW = of( () -> Mth.wrapDegrees(cameraEntity().getYRot()), 1);
     public static final Entry PITCH = of( () -> Mth.wrapDegrees(cameraEntity().getXRot()), 1);
 

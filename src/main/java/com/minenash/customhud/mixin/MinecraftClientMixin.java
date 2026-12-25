@@ -10,7 +10,6 @@ import com.minenash.customhud.data.Profile;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
@@ -31,7 +30,6 @@ public abstract class MinecraftClientMixin {
     @Shadow @Final public Options options;
     @Shadow public abstract double getGpuUtilization();
 
-    @Shadow @Final public Gui gui;
     @Shadow @Final public DebugScreenEntryList debugEntries;
 
     @Shadow @Nullable public ClientLevel level;

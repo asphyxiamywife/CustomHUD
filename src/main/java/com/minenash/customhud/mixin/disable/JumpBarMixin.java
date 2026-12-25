@@ -15,7 +15,7 @@ import static com.minenash.customhud.data.DisableElement.*;
 public class JumpBarMixin {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     public void customhud$disableHorseJump(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
-        if (CustomHud.isDisabled(HORSE) || CustomHud.isDisabled(HORSE_JUMP))
+        if (CustomHud.isDisabled(HORSE_JUMP))
             ci.cancel();
     }
 }

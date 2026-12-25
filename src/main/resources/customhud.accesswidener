@@ -16,7 +16,6 @@ accessible	field	net/minecraft/client/multiplayer/ClientChunkCache	storage	Lnet/
 accessible	class	net/minecraft/client/multiplayer/ClientChunkCache$Storage
 accessible	field	net/minecraft/client/multiplayer/ClientChunkCache$Storage	chunks	Ljava/util/concurrent/atomic/AtomicReferenceArray;
 accessible	field	net/minecraft/client/multiplayer/ClientLevel	entityStorage	Lnet/minecraft/world/level/entity/TransientEntitySectionManager;
-accessible	field	net/minecraft/world/level/entity/TransientEntitySectionManager	entityStorage	Lnet/minecraft/world/level/entity/EntityLookup;
 accessible	field	net/minecraft/world/level/entity/TransientEntitySectionManager	sectionStorage	Lnet/minecraft/world/level/entity/EntitySectionStorage;
 accessible	field	net/minecraft/world/level/entity/TransientEntitySectionManager	tickingChunks	Lit/unimi/dsi/fastutil/longs/LongSet;
 accessible	field	net/minecraft/server/level/ServerLevel	entityManager	Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;
@@ -64,7 +63,6 @@ accessible	class	net/minecraft/client/gui/components/SubtitleOverlay$Subtitle
 accessible	field	net/minecraft/client/gui/components/SubtitleOverlay$Subtitle	playedAt	Ljava/util/List;
 accessible	class	net/minecraft/client/gui/components/SubtitleOverlay$SoundPlayedAt
 accessible	field	net/minecraft/client/gui/components/SubtitleOverlay$SoundPlayedAt	time	J
-accessible	field	net/minecraft/client/gui/components/SubtitleOverlay$SoundPlayedAt	location	Lnet/minecraft/world/phys/Vec3;
 accessible	field	net/minecraft/world/item/ItemCooldowns	cooldowns	Ljava/util/Map;
 accessible	field	net/minecraft/world/item/ItemCooldowns	tickCount	I
 accessible	class	net/minecraft/world/item/ItemCooldowns$CooldownInstance

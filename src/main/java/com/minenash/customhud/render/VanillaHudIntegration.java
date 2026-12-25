@@ -16,11 +16,11 @@ public final class VanillaHudIntegration {
     public static void register() {
         hideWhenDisabled(VanillaHudElements.HOTBAR, HOTBAR);
         hideWhenDisabled(VanillaHudElements.HELD_ITEM_TOOLTIP, ITEM_TOOLTIP);
-        hideWhenDisabled(VanillaHudElements.ARMOR_BAR, ARMOR, STATUS_BARS);
-        hideWhenDisabled(VanillaHudElements.HEALTH_BAR, HEALTH, STATUS_BARS);
-        hideWhenDisabled(VanillaHudElements.FOOD_BAR, HUNGER, STATUS_BARS);
-        hideWhenDisabled(VanillaHudElements.AIR_BAR, AIR, STATUS_BARS);
-        hideWhenDisabled(VanillaHudElements.MOUNT_HEALTH, HORSE, HORSE_HEALTH, STATUS_BARS);
+        hideWhenDisabled(VanillaHudElements.ARMOR_BAR, ARMOR);
+        hideWhenDisabled(VanillaHudElements.HEALTH_BAR, HEALTH);
+        hideWhenDisabled(VanillaHudElements.FOOD_BAR, HUNGER);
+        hideWhenDisabled(VanillaHudElements.AIR_BAR, AIR);
+        hideWhenDisabled(VanillaHudElements.MOUNT_HEALTH, HORSE_HEALTH);
         hideWhenDisabled(VanillaHudElements.EXPERIENCE_LEVEL, XP);
         hideWhenDisabled(VanillaHudElements.MOB_EFFECTS, STATUS_EFFECTS);
         hideWhenDisabled(VanillaHudElements.BOSS_BAR, BOSSBARS);
@@ -37,12 +37,10 @@ public final class VanillaHudIntegration {
         });
     }
 
-    private static void hideWhenDisabled(Identifier layer, DisableElement... elements) {
+    private static void hideWhenDisabled(Identifier layer, DisableElement element) {
         HudElementRegistry.replaceElement(layer, original -> (graphics, deltaTracker) -> {
-            for (DisableElement element : elements)
-                if (CustomHud.isDisabled(element))
-                    return;
-            original.extractRenderState(graphics, deltaTracker);
+            if (!CustomHud.isDisabled(element))
+                original.extractRenderState(graphics, deltaTracker);
         });
     }
 }

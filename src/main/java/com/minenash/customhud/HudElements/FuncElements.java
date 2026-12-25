@@ -77,10 +77,8 @@ public abstract class FuncElements<T> implements HudElement {
     }
 
     public static class Num<T> extends FuncElements<T> implements NumElement {
-        public record NumEntry<T>(Function<T,Number> function, int precision, StatFormatter formatter) {}
-        public static <T> NumEntry<T> of(int p, Function<T,Number> func) { return new NumEntry<>(func, p, null); }
-        public static <T> NumEntry<T> of(int p, StatFormatter f, Function<T,Number> func) { return new NumEntry<>(func, p, f); }
-        public static <T> NumEntry<T> of(StatFormatter f, Function<T,Number> func) { return new NumEntry<>(func, 0, f); }
+        public record NumEntry<T>(Function<T,Number> function, StatFormatter formatter) {}
+        public static <T> NumEntry<T> of(StatFormatter f, Function<T,Number> func) { return new NumEntry<>(func, f); }
 
         private final Function<T,Number> function;
         private final NumberFlags flags;
@@ -93,7 +91,7 @@ public abstract class FuncElements<T> implements HudElement {
         public Num(Supplier<T> supplier, NumEntry<T> entry, Flags flags) {
             super(supplier);
             this.function = entry.function;
-            this.flags = NumberFlags.of(flags, entry.precision, entry.formatter);
+            this.flags = NumberFlags.of(flags, 0, entry.formatter);
         }
 
         @Override public int getPrecision() { return flags.precision(); }
@@ -133,16 +131,16 @@ public abstract class FuncElements<T> implements HudElement {
     }
 
     public static class SpecialId<T> extends Id<T> {
-        public record Entry<T>(Function<T,Identifier> id, Function<T,Number> num, Function<T,Boolean> bool) {}
-
-        private final Entry<T> entry;
+        private final Function<T,Number> num;
+        private final Function<T,Boolean> bool;
         public SpecialId(Supplier<T> supplier, Function<T,Identifier> id, Function<T,Number> num, Function<T,Boolean> bool, Flags flags) {
             super(supplier, id, flags);
-            this.entry = new Entry<>(id,num,bool);
+            this.num = num;
+            this.bool = bool;
         }
 
-        @Override public Number getNumber() { return sanitize(supplier, entry.num, Double.NaN); }
-        @Override public boolean getBoolean() { return sanitize(supplier, entry.bool, false); }
+        @Override public Number getNumber() { return sanitize(supplier, num, Double.NaN); }
+        @Override public boolean getBoolean() { return sanitize(supplier, bool, false); }
     }
 
     public static class SpecialText<T> extends TextElement {

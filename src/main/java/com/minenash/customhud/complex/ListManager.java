@@ -1,9 +1,6 @@
 package com.minenash.customhud.complex;
 
-import com.minenash.customhud.data.CHFormatting;
-
 import java.util.*;
-import java.util.function.Supplier;
 
 public class ListManager {
 
@@ -36,13 +33,6 @@ public class ListManager {
 
     public static Object getValue(UUID providerID) {
         return providerID == null ? null : !values.containsKey(providerID) ? null : values.get(providerID).get(index.get(providerID));
-    }
-    public static Object getValue(UUID providerID, int index) {
-        return values.containsKey(providerID) ? null : values.get(providerID).get(index);
-    }
-
-    public static Supplier<?> supplier(UUID providerID) {
-        return () -> getValue(providerID);
     }
 
 }

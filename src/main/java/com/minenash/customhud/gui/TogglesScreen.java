@@ -189,11 +189,9 @@ public class TogglesScreen extends Screen {
             final Button modifier;
             final Button key;
             final Button remove;
-            final String keyName;
 
             public ToggleEntry(Toggle toggle, String keyName) {
                 this.toggle = toggle;
-                this.keyName = keyName;
                 this.modifier = Button.builder(toggle.modifier.saveString().equals("key.keyboard.unknown") ?
                         Component.literal("None") : toggle.modifier.getTranslatedKeyMessage(), b -> {
                     selectedKeybind = toggle.modifier;
