@@ -404,7 +404,7 @@ public class Attributers {
         case "always_enabled" -> new Bool(sup, PACK_ALWAYS_ENABLED);
         case "pinned" -> new Bool(sup, PACK_IS_PINNED);
         case "compatible" -> new Bool(sup, PACK_IS_COMPATIBLE);
-        case "icon" -> new PackIconElement(pid, flags);
+        case "icon" -> new PackIconElement(pid, sup, flags);
         default -> null;
     };
 
