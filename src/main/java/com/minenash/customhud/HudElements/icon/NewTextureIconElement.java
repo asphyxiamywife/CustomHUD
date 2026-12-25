@@ -79,15 +79,9 @@ public class NewTextureIconElement extends IconElement {
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         if (calcWidth == 0 || calcHeight == 0)
             return;
-        context.pose().pushMatrix();
-        try {
-            context.pose().translate(piece.x+shiftX, piece.y+shiftY-2 - (referenceCorner? 0 : (calcHeight*scale-calcHeight)/(scale*2)));
-            rotate(context.pose(), calcWidth, calcHeight);
-            context.blit(pipeline, texture, 0, 0,  calcU, calcV, calcWidth, calcHeight, (int) calcRegionWidth, (int) calcRegionHeight, textureWidth, textureHeight);
-        }
-        finally {
-            context.pose().popMatrix();
-        }
+        context.pose().translate(piece.x+shiftX, piece.y+shiftY-2 - (referenceCorner? 0 : (calcHeight*scale-calcHeight)/(scale*2)));
+        rotate(context.pose(), calcWidth, calcHeight);
+        context.blit(pipeline, texture, 0, 0,  calcU, calcV, calcWidth, calcHeight, (int) calcRegionWidth, (int) calcRegionHeight, textureWidth, textureHeight);
     }
 
     int calcU = 0;
