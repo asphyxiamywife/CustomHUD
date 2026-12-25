@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Matrix3x2fStack;
 
 public class ItemCountIconElement extends IconElement {
     private static final Minecraft client = Minecraft.getInstance();
@@ -44,28 +43,11 @@ public class ItemCountIconElement extends IconElement {
 
     public void extractRenderState(GuiGraphicsExtractor context, RenderPiece piece) {
         ItemStack stack = new ItemStack(item, (int) getNumber());
+        renderItemStack(context, piece.x, piece.y, stack, true);
 
-        Matrix3x2fStack matrices = context.pose();
-
-        matrices.pushMatrix();
-        try {
-            matrices.translate(piece.x + shiftX, piece.y + shiftY - 2);
-            if (!referenceCorner)
-                matrices.translate(0, -(11*scale-11)/2);
-            matrices.scale(11/16F * scale, 11/16F * scale);
-            rotate(matrices, 16, 16);
-
-            context.item(stack, 0, 0);
-
-            String string = String.valueOf(stack.getCount());
-            string = numSize == 0 ? string : numSize == 1 ? Flags.subNums(string) : Flags.supNums(string);
-            matrices.translate(0.0F, 0.0F);
-            context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 0xFFFFFFFF, true);
-
-        }
-        finally {
-            matrices.popMatrix();
-        }
+        String string = String.valueOf(stack.getCount());
+        string = numSize == 0 ? string : numSize == 1 ? Flags.subNums(string) : Flags.supNums(string);
+        context.text(client.font, string, 19 - 2 - client.font.width(string), numSize == 2 ? 0 : 9, 0xFFFFFFFF, true);
     }
 
 }
