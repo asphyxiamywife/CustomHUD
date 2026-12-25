@@ -56,6 +56,7 @@ public class NewConfigScreen extends Screen {
 
     @Override
     public void init() {
+        selectedKeybind = null;
         clearWidgets();
         profiles = new ProfileLinesWidget(this,30, height-32);
         addRenderableWidget(profiles);
