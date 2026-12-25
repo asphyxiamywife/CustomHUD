@@ -10,6 +10,7 @@ import com.minenash.customhud.gui.TogglesScreen;
 import com.minenash.customhud.gui.profiles_widget.LineEntry;
 import com.minenash.customhud.gui.profiles_widget.ProfileLineEntry;
 import com.minenash.customhud.gui.profiles_widget.ProfileLinesWidget;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,6 +42,8 @@ final class ProfileFileChecks {
             replacedByAnotherFile(context);
             createdInGame(context);
             openListFollowsTheFolder(context);
+            typingANewName(context);
+            refreshingWhileTyping(context);
             openScreensKeepTheirProfile(context);
         } finally {
             context.runOnClient(client -> ProfileFixtures.stopWatchingProfiles());
@@ -85,6 +88,71 @@ final class ProfileFileChecks {
             check(profile.name.equals(name) && exists(name), "Opening the profile list renamed the profile to '" + profile.name + "'");
         } finally {
             removeAll("Rename ");
+        }
+    }
+
+    private static void typingANewName(ClientGameTestContext context) {
+        context.runOnClient(client -> ProfileManager.setActive(ProfileFixtures.install("Watched name", "Text")));
+        context.setScreen(() -> new NewConfigScreen(null));
+        try {
+            context.runOnClient(client -> focusName(client.screen));
+            addProfile(context, "Watched before typing");
+            context.runOnClient(client -> {
+                checkName(client.screen, "Watched name", true);
+                activeLine(client.screen).editName.setValue("Watched half");
+                activeLine(client.screen).editName.moveCursorTo(4, false);
+            });
+            context.getInput().pressKey(InputConstants.KEY_B);
+            context.waitTick();
+            context.runOnClient(client -> check(client.screen instanceof NewConfigScreen, "Pressing B while renaming a profile opened " + client.screen));
+            addProfile(context, "Watched while typing");
+            context.runOnClient(client -> {
+                checkName(client.screen, "Watched half", true);
+                int cursor = activeLine(client.screen).editName.getCursorPosition();
+                check(cursor == 4, "After another profile appeared, the cursor is at " + cursor);
+                activeLine(client.screen).editName.setFocused(false);
+            });
+            context.getInput().pressKey(InputConstants.KEY_B);
+            context.waitTick();
+            context.runOnClient(client -> check(client.screen instanceof ErrorsScreen, "Pressing B did not open the errors"));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> {
+                ProfileManager.setActive(null);
+                removeAll("Watched ");
+            });
+        }
+    }
+
+    private static void refreshingWhileTyping(ClientGameTestContext context) {
+        Profile other = context.computeOnClient(client -> {
+            ProfileManager.setActive(ProfileFixtures.install("Watched name", "Text"));
+            return ProfileFixtures.install("Watched other", "Text");
+        });
+        context.setScreen(() -> new NewConfigScreen(null));
+        try {
+            context.runOnClient(client -> {
+                var screen = (NewConfigScreen) client.screen;
+                lineOf(listOf(screen), other).editName.setValue("Watched other half");
+                focusName(screen);
+                activeLine(screen).editName.setValue("Watched half");
+                screen.refresh();
+                checkName(screen, "Watched half", true);
+                String otherName = lineOf(listOf(screen), other).editName.getValue();
+                check(otherName.equals("Watched other half"), "The other name being typed became '" + otherName + "'");
+
+                ProfileManager.remove(ProfileManager.getActive(), true);
+                screen.refresh();
+                ProfileManager.setActive(ProfileFixtures.install("Watched name", "Another profile"));
+                screen.refresh();
+                checkName(screen, "Watched name", false);
+            });
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> {
+                ProfileManager.setActive(null);
+                removeAll("Watched ");
+            });
         }
     }
 
@@ -223,6 +291,29 @@ final class ProfileFileChecks {
             if (line instanceof ProfileLineEntry entry && entry.profile == profile)
                 return entry;
         throw new AssertionError(profile.name + " is not in the list");
+    }
+
+    private static ProfileLineEntry activeLine(Screen screen) {
+        return lineOf(listOf(screen), ProfileManager.getActive());
+    }
+
+    private static void focusName(Screen screen) {
+        ProfileLineEntry line = activeLine(screen);
+        screen.setFocused(listOf(screen));
+        listOf(screen).setFocused(line);
+        line.setFocused(line.editName);
+    }
+
+    private static void checkName(Screen screen, String name, boolean focused) {
+        var edited = activeLine(screen).editName;
+        check(edited.getValue().equals(name) && edited.isFocused() == focused,
+                "The name being typed is '" + edited.getValue() + "' instead of '" + name + "' and is " + (edited.isFocused() ? "" : "not ") + "focused");
+    }
+
+    private static void addProfile(ClientGameTestContext context, String name) {
+        context.runOnClient(client -> ProfileFixtures.writeInstalled(name, "Text"));
+        context.waitFor(client -> ProfileManager.find(name) != null, WATCHER_TIMEOUT);
+        context.waitTick();
     }
 
     private static boolean exists(String name) {
