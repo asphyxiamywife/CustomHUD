@@ -4,6 +4,7 @@ import com.minenash.customhud.ProfileManager;
 import com.minenash.customhud.VariableParser;
 import com.minenash.customhud.HudElements.icon.IconElement;
 import com.minenash.customhud.HudElements.interfaces.HudElement;
+import com.minenash.customhud.HudElements.list.AttributeFunctions;
 import com.minenash.customhud.HudElements.list.ListProviderSet;
 import com.minenash.customhud.HudElements.supplier.IntegerSuppliers;
 import com.minenash.customhud.complex.ComplexData;
@@ -196,6 +197,10 @@ final class ValueChecks {
             client.getSoundManager().play(SimpleSoundInstance.forPreview(sound, SoundSource.NEUTRAL, 1));
             check(SubtitleTracker.INSTANCE.entries.size() == 1,
                     "Expected one tracked subtitle, got " + SubtitleTracker.INSTANCE.entries.size());
+            var subtitle = SubtitleTracker.INSTANCE.entries.getFirst();
+            double total = AttributeFunctions.SUBTITLE_AGE.apply(subtitle).doubleValue() + AttributeFunctions.SUBTITLE_TIME.apply(subtitle).doubleValue();
+            double shown = 3 * client.options.notificationDisplayTime().get();
+            check(Math.abs(total - shown) < 0.1, "The age and the time left of a subtitle add up to " + total + " instead of " + shown + " seconds");
         } finally {
             SubtitleTracker.INSTANCE.setEnable(false);
             SubtitleTracker.INSTANCE.entries.clear();
